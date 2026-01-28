@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>메시지 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .messages-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      height: calc(100vh - 140px);
+    }
+    @media (max-width: 768px) {
+      .messages-layout { grid-template-columns: 1fr; }
+      .conversation-list { display: none; }
+      .conversation-list.show { display: block; }
+      .chat-area { display: none; }
+      .chat-area.show { display: flex; }
+    }
+
+    .conversation-list {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .conv-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      font-weight: 700;
+    }
+    .conv-items {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .conv-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .conv-item:hover, .conv-item.active { background: var(--gray-50); }
+    .conv-avatar {
+      width: 44px;
+      height: 44px;
+      background: var(--primary);
+      color: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .conv-info { flex: 1; min-width: 0; }
+    .conv-name {
+      font-weight: 600;
+      color: var(--gray-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .conv-student { font-size: 0.8rem; color: var(--gray-500); }
+    .conv-preview {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .unread-badge {
+      background: var(--primary);
+      color: white;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .chat-area {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      display: flex;
+      flex-direction: column;
+    }
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chat-back {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+    }
+    @media (max-width: 768px) {
+      .chat-back { display: block; }
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .message {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+    }
+    .message.sent {
+      align-self: flex-end;
+      background: var(--primary);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .message.received {
+      align-self: flex-start;
+      background: var(--gray-100);
+      color: var(--gray-800);
+      border-bottom-left-radius: 4px;
+    }
+    .message-time {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+    .chat-input {
+      padding: 16px 20px;
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      gap: 12px;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--gray-200);
+      border-radius: 24px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .chat-input button {
+      padding: 12px 24px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .new-chat-btn {
+      margin: 16px 20px;
+    }
+    .empty-chat {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-400);
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">Flow Mate</div>
+        <div class="academy-name" id="academyName">학원명</div>
+      </div>
+      <div class="sidebar-menu">
+        <a href="/teacher/" class="menu-item">
+          <span class="menu-icon">🏠</span>
+          <span>대시보드</span>
+        </a>
+        <a href="/teacher/classes.html" class="menu-item">
+          <span class="menu-icon">📚</span>
+          <span>내 수업</span>
+        </a>
+        <a href="/teacher/students.html" class="menu-item">
+          <span class="menu-icon">👨‍🎓</span>
+          <span>학생 관리</span>
+        </a>
+        <a href="/teacher/attendance.html" class="menu-item">
+          <span class="menu-icon">✅</span>
+          <span>출석 체크</span>
+        </a>
+        <a href="/teacher/makeup.html" class="menu-item">
+          <span class="menu-icon">🔄</span>
+          <span>보강 관리</span>
+        </a>
+        <a href="/teacher/homework.html" class="menu-item">
+          <span class="menu-icon">📝</span>
+          <span>숙제 관리</span>
+        </a>
+        <a href="/teacher/messages.html" class="menu-item active">
+          <span class="menu-icon">💬</span>
+          <span>메시지</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1 class="page-title">메시지</h1>
+      </div>
+
+      <div class="messages-layout">
+        <div class="conversation-list" id="convList">
+          <div class="conv-header">대화 목록</div>
+          <button class="btn btn-primary new-chat-btn" onclick="openNewChatModal()">+ 새 메시지</button>
+          <div class="conv-items" id="convItems">
+            <div style="padding: 20px; text-align: center; color: var(--gray-400);">로딩 중...</div>
+          </div>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+          <div class="empty-chat" id="emptyChat">대화를 선택하세요</div>
+          <div id="chatContent" style="display: none; flex-direction: column; height: 100%;">
+            <div class="chat-header">
+              <button class="chat-back" onclick="backToList()">←</button>
+              <div class="conv-avatar" id="chatAvatar">-</div>
+              <div>
+                <div class="conv-name" id="chatName">-</div>
+                <div class="conv-student" id="chatStudent">-</div>
+              </div>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input">
+              <input type="text" id="messageInput" placeholder="메시지를 입력하세요" onkeypress="if(event.key==='Enter') sendMessage()">
+              <button onclick="sendMessage()">전송</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- New Chat Modal -->
+  <div class="modal-overlay" id="newChatModal">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">새 메시지</h3>
+        <button class="modal-close" onclick="closeModal('newChatModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">학생 선택</label>
+          <select class="form-input" id="selectStudent" onchange="loadParentInfo()">
+            <option value="">학생을 선택하세요</option>
+          </select>
+        </div>
+        <div class="form-group" id="parentInfo" style="display: none;">
+          <label class="form-label">학부모</label>
+          <div id="parentName" style="padding: 12px; background: var(--gray-50); border-radius: 8px;"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">메시지</label>
+          <textarea class="form-input" id="newMessage" rows="4" placeholder="메시지를 입력하세요"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('newChatModal')">취소</button>
+        <button class="btn btn-primary" onclick="startNewChat()">전송</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academyId = null;
+    let teacherId = null;
+    let conversations = [];
+    let currentConversation = null;
+    let students = [];
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) { window.location.href = '/login.html'; return; }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+
+      if (savedUser.type !== 'teacher') { window.location.href = '/login.html'; return; }
+
+      academyId = savedUser.academyId;
+      teacherId = savedUser.staffId || savedUser.id;
+      document.getElementById('academyName').textContent = savedAcademy.name || '학원';
+      document.getElementById('loadingPage').style.display = 'none';
+
+      await loadConversations();
+      await loadStudents();
+    }
+
+    async function loadConversations() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/messages?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          conversations = data.conversations || [];
+          renderConversations();
+        }
+      } catch (error) { console.error('Load conversations error:', error); }
+    }
+
+    function renderConversations() {
+      const container = document.getElementById('convItems');
+      if (conversations.length === 0) {
+        container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--gray-400);">대화가 없습니다</div>';
+        return;
+      }
+
+      container.innerHTML = conversations.map(conv => `
+        <div class="conv-item ${currentConversation?.id === conv.id ? 'active' : ''}" onclick="openConversation('${conv.id}')">
+          <div class="conv-avatar">${(conv.parentName || '학').charAt(0)}</div>
+          <div class="conv-info">
+            <div class="conv-name">
+              ${conv.parentName || '학부모'}
+              ${conv.unreadByTeacher > 0 ? `<span class="unread-badge">${conv.unreadByTeacher}</span>` : ''}
+            </div>
+            <div class="conv-student">${conv.studentName || ''}</div>
+            <div class="conv-preview">${conv.lastMessage || ''}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadStudents() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/students?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          students = data.students || [];
+          document.getElementById('selectStudent').innerHTML =
+            '<option value="">학생을 선택하세요</option>' +
+            students.map(s => `<option value="${s.id}" data-parent="${s.parentPhone}">${s.studentName || s.name}</option>`).join('');
+        }
+      } catch (error) { console.error('Load students error:', error); }
+    }
+
+    function loadParentInfo() {
+      const select = document.getElementById('selectStudent');
+      const studentId = select.value;
+      const student = students.find(s => s.id === studentId);
+
+      if (student) {
+        document.getElementById('parentInfo').style.display = 'block';
+        document.getElementById('parentName').textContent = student.parentPhone || '학부모';
+      } else {
+        document.getElementById('parentInfo').style.display = 'none';
+      }
+    }
+
+    async function openConversation(convId) {
+      currentConversation = conversations.find(c => c.id === convId);
+      if (!currentConversation) return;
+
+      document.getElementById('emptyChat').style.display = 'none';
+      document.getElementById('chatContent').style.display = 'flex';
+      document.getElementById('chatAvatar').textContent = (currentConversation.parentName || '학').charAt(0);
+      document.getElementById('chatName').textContent = currentConversation.parentName || '학부모';
+      document.getElementById('chatStudent').textContent = currentConversation.studentName || '';
+
+      // 모바일 뷰
+      document.getElementById('convList').classList.remove('show');
+      document.getElementById('chatArea').classList.add('show');
+
+      await loadMessages(convId);
+      await markAsRead(convId);
+      renderConversations();
+    }
+
+    async function loadMessages(convId) {
+      const container = document.getElementById('chatMessages');
+      container.innerHTML = '<div style="text-align: center; color: var(--gray-400);">로딩 중...</div>';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/messages?academyId=${academyId}&conversationId=${convId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          renderMessages(data.messages || []);
+        }
+      } catch (error) { console.error('Load messages error:', error); }
+    }
+
+    function renderMessages(messages) {
+      const container = document.getElementById('chatMessages');
+      if (messages.length === 0) {
+        container.innerHTML = '<div style="text-align: center; color: var(--gray-400);">메시지가 없습니다</div>';
+        return;
+      }
+
+      container.innerHTML = messages.map(msg => {
+        const isSent = msg.senderType === 'teacher';
+        const time = new Date(msg.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="message ${isSent ? 'sent' : 'received'}">
+            <div>${msg.content}</div>
+            <div class="message-time">${time}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function markAsRead(convId) {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        await fetch(`/api/messages?academyId=${academyId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ conversationId: convId, action: 'markRead' })
+        });
+
+        const conv = conversations.find(c => c.id === convId);
+        if (conv) conv.unreadByTeacher = 0;
+      } catch (error) { console.error('Mark read error:', error); }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('messageInput');
+      const content = input.value.trim();
+      if (!content || !currentConversation) return;
+
+      input.value = '';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        await fetch(`/api/messages?academyId=${academyId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ conversationId: currentConversation.id, content })
+        });
+
+        await loadMessages(currentConversation.id);
+        await loadConversations();
+      } catch (error) { console.error('Send message error:', error); }
+    }
+
+    function openNewChatModal() {
+      document.getElementById('selectStudent').value = '';
+      document.getElementById('parentInfo').style.display = 'none';
+      document.getElementById('newMessage').value = '';
+      document.getElementById('newChatModal').classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    async function startNewChat() {
+      const studentId = document.getElementById('selectStudent').value;
+      const content = document.getElementById('newMessage').value.trim();
+      const student = students.find(s => s.id === studentId);
+
+      if (!studentId || !content) {
+        alert('학생과 메시지를 입력해주세요');
+        return;
+      }
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/messages?academyId=${academyId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({
+            studentId,
+            recipientId: student.parentId || student.parentPhone,
+            recipientType: 'parent',
+            content
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          closeModal('newChatModal');
+          await loadConversations();
+          if (data.conversationId) {
+            openConversation(data.conversationId);
+          }
+        }
+      } catch (error) { console.error('Start chat error:', error); }
+    }
+
+    function backToList() {
+      document.getElementById('convList').classList.add('show');
+      document.getElementById('chatArea').classList.remove('show');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

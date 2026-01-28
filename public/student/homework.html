@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>숙제 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #10b981;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --info: #3b82f6;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: var(--gray-100);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .homework-card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .homework-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .homework-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 8px;
+    }
+
+    .homework-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .due-date {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+
+    .due-date.overdue {
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .due-date.soon {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-badge.pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-badge.submitted {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .status-badge.graded {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .homework-body {
+      padding: 16px 20px;
+    }
+
+    .homework-desc {
+      font-size: 0.95rem;
+      color: var(--gray-700);
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+
+    .attachment-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .attachment-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--gray-100);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--gray-700);
+      text-decoration: none;
+    }
+
+    .attachment-item img {
+      max-width: 50px;
+      max-height: 50px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Graded Feedback */
+    .grade-result {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid #6ee7b7;
+    }
+
+    .grade-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .grade-label {
+      font-size: 0.85rem;
+      color: #065f46;
+      font-weight: 500;
+    }
+
+    .grade-date {
+      font-size: 0.8rem;
+      color: #047857;
+    }
+
+    .grade-score {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #065f46;
+      margin-bottom: 4px;
+    }
+
+    .grade-score-bar {
+      height: 8px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .grade-score-fill {
+      height: 100%;
+      background: #065f46;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .grade-feedback-section {
+      background: rgba(255,255,255,0.6);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .grade-feedback-label {
+      font-size: 0.8rem;
+      color: #047857;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .grade-feedback {
+      font-size: 0.95rem;
+      color: #065f46;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .no-feedback {
+      color: #6ee7b7;
+      font-style: italic;
+    }
+
+    /* Submit Form */
+    .submit-form {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .file-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .file-preview-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--gray-100);
+      border-radius: 8px;
+    }
+
+    .file-preview-item img {
+      max-width: 60px;
+      max-height: 60px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .remove-file {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      background: var(--error);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--gray-500);
+      text-decoration: none;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 6px 12px;
+    }
+
+    .nav-item.active { color: var(--primary); }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading {
+      text-align: center;
+      color: var(--gray-400);
+      padding: 40px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gray-900);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      z-index: 2000;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+    .toast.error { background: var(--error); }
+    .toast.success { background: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <header class="header">
+    <a href="/student/" class="back-btn" style="text-decoration: none;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </a>
+    <h1 class="header-title">숙제</h1>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('pending', this)">진행중</button>
+      <button class="tab" onclick="switchTab('completed', this)">완료</button>
+    </div>
+
+    <div id="homeworkList">
+      <div class="loading">숙제 목록을 불러오는 중...</div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="/student/" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <span>홈</span>
+    </a>
+    <a href="/student/homework.html" class="nav-item active">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <span>숙제</span>
+    </a>
+    <a href="/student/messages.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <span>메시지</span>
+    </a>
+    <a href="/student/notices.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </div>
+      <span>공지</span>
+    </a>
+    <a href="/student/settings.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </div>
+      <span>설정</span>
+    </a>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let studentInfo = null;
+    let homeworkData = [];
+    let currentTab = 'pending';
+    let selectedFiles = [];
+    let expandedHomework = null;
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+      setTimeout(() => { toast.classList.remove('show'); }, 3000);
+    }
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+
+      if (savedUser.type !== 'student') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      studentInfo = {
+        id: savedUser.enrollmentId || savedUser.studentId,
+        academyId: savedUser.academyId
+      };
+
+      loadHomework();
+    }
+
+    async function loadHomework() {
+      if (!studentInfo || !studentInfo.academyId) {
+        document.getElementById('homeworkList').innerHTML = '<div class="loading">학원 정보가 없습니다</div>';
+        return;
+      }
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        // 학생 전용 숙제 API 사용
+        const res = await fetch(`/api/student/homework?academyId=${studentInfo.academyId}&studentId=${studentInfo.id}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          homeworkData = data.homework || [];
+          renderHomework();
+        } else {
+          document.getElementById('homeworkList').innerHTML = '<div class="loading">숙제를 불러올 수 없습니다</div>';
+        }
+      } catch (error) {
+        console.error('Load homework error:', error);
+        document.getElementById('homeworkList').innerHTML = '<div class="loading">숙제를 불러올 수 없습니다</div>';
+      }
+    }
+
+    function switchTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderHomework();
+    }
+
+    function renderHomework() {
+      const container = document.getElementById('homeworkList');
+      const now = new Date();
+
+      const filtered = homeworkData.filter(hw => {
+        const isCompleted = hw.submission?.status === 'graded';
+        return currentTab === 'completed' ? isCompleted : !isCompleted;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="loading">${currentTab === 'completed' ? '완료된 숙제가 없습니다' : '진행중인 숙제가 없습니다'}</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(hw => {
+        const dueDate = new Date(hw.dueDate);
+        const isOverdue = dueDate < now;
+        const isSoon = !isOverdue && (dueDate - now) < 24 * 60 * 60 * 1000; // 24시간 이내
+        const dueDateStr = dueDate.toLocaleDateString('ko-KR', {
+          month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        let statusBadge = '';
+        if (hw.submission?.status === 'graded') {
+          statusBadge = `<span class="status-badge graded">${hw.submission.score}점</span>`;
+        } else if (hw.submission?.status === 'submitted') {
+          statusBadge = '<span class="status-badge submitted">제출완료</span>';
+        } else {
+          statusBadge = '<span class="status-badge pending">미제출</span>';
+        }
+
+        let attachmentsHtml = '';
+        if (hw.attachments && hw.attachments.length > 0) {
+          attachmentsHtml = `
+            <div class="attachment-list">
+              ${hw.attachments.map(a => {
+                if (a.type?.startsWith('image/')) {
+                  return `<a href="${a.url}" target="_blank" class="attachment-item"><img src="${a.url}" alt="${a.name}"></a>`;
+                }
+                return `<a href="${a.url}" target="_blank" class="attachment-item">📄 ${a.name}</a>`;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        let gradeResultHtml = '';
+        if (hw.submission?.status === 'graded') {
+          const score = hw.submission.grade || hw.submission.score || 0;
+          const gradedAt = hw.submission.gradedAt ? new Date(hw.submission.gradedAt).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' }) : '';
+          gradeResultHtml = `
+            <div class="grade-result">
+              <div class="grade-header">
+                <span class="grade-label">채점 완료</span>
+                ${gradedAt ? `<span class="grade-date">${gradedAt}</span>` : ''}
+              </div>
+              <div class="grade-score">${score}점</div>
+              <div class="grade-score-bar">
+                <div class="grade-score-fill" style="width: ${score}%"></div>
+              </div>
+              <div class="grade-feedback-section">
+                <div class="grade-feedback-label">선생님 피드백</div>
+                ${hw.submission.feedback
+                  ? `<div class="grade-feedback">${hw.submission.feedback}</div>`
+                  : `<div class="grade-feedback no-feedback">피드백이 없습니다</div>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        let submitFormHtml = '';
+        const isExpanded = expandedHomework === hw.id;
+        if (!hw.submission?.status || hw.submission.status === 'submitted') {
+          const existingContent = hw.submission?.content || '';
+          submitFormHtml = `
+            <div class="submit-form" id="form-${hw.id}" style="display: ${isExpanded ? 'block' : 'none'};">
+              <div class="form-group">
+                <label class="form-label">내용</label>
+                <textarea class="form-input" id="content-${hw.id}" rows="4" placeholder="숙제 내용을 입력하세요">${existingContent}</textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">파일 첨부</label>
+                <input type="file" id="files-${hw.id}" multiple accept="image/*,.pdf" onchange="handleFileSelect(event, '${hw.id}')">
+                <div class="file-preview" id="preview-${hw.id}"></div>
+              </div>
+              <button class="btn btn-primary" onclick="submitHomework('${hw.id}')">
+                ${hw.submission ? '수정하기' : '제출하기'}
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="homework-card">
+            <div class="homework-header" onclick="toggleExpand('${hw.id}')">
+              <div class="homework-title">${hw.title}</div>
+              <div class="homework-meta">
+                <span class="due-date ${isOverdue ? 'overdue' : (isSoon ? 'soon' : '')}">
+                  ${isOverdue ? '마감됨' : '마감'}: ${dueDateStr}
+                </span>
+                ${statusBadge}
+              </div>
+            </div>
+            <div class="homework-body">
+              ${hw.description ? `<div class="homework-desc">${hw.description}</div>` : ''}
+              ${attachmentsHtml}
+              ${gradeResultHtml}
+              ${!hw.submission?.status ? `<button class="btn btn-primary" onclick="toggleExpand('${hw.id}')">숙제 제출하기</button>` : ''}
+              ${hw.submission?.status === 'submitted' && !isOverdue ? `<button class="btn btn-secondary" onclick="toggleExpand('${hw.id}')">수정하기</button>` : ''}
+              ${submitFormHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleExpand(hwId) {
+      if (expandedHomework === hwId) {
+        expandedHomework = null;
+      } else {
+        expandedHomework = hwId;
+      }
+      renderHomework();
+    }
+
+    const filesByHomework = {};
+
+    function handleFileSelect(event, hwId) {
+      const files = Array.from(event.target.files);
+      if (!filesByHomework[hwId]) filesByHomework[hwId] = [];
+
+      for (const file of files) {
+        if (file.size > 5 * 1024 * 1024) {
+          showToast(`${file.name}은(는) 5MB를 초과합니다`, 'error');
+          continue;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          filesByHomework[hwId].push({
+            name: file.name,
+            type: file.type,
+            data: e.target.result,
+          });
+          renderFilePreview(hwId);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function renderFilePreview(hwId) {
+      const container = document.getElementById(`preview-${hwId}`);
+      const files = filesByHomework[hwId] || [];
+
+      container.innerHTML = files.map((f, i) => {
+        if (f.type?.startsWith('image/')) {
+          return `
+            <div class="file-preview-item">
+              <img src="${f.data}" alt="${f.name}">
+              <button class="remove-file" onclick="removeFile('${hwId}', ${i})">✕</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="file-preview-item">
+            📄 ${f.name}
+            <button class="remove-file" onclick="removeFile('${hwId}', ${i})">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeFile(hwId, index) {
+      if (filesByHomework[hwId]) {
+        filesByHomework[hwId].splice(index, 1);
+        renderFilePreview(hwId);
+      }
+    }
+
+    async function submitHomework(hwId) {
+      const content = document.getElementById(`content-${hwId}`).value.trim();
+      const files = filesByHomework[hwId] || [];
+
+      if (!content && files.length === 0) {
+        showToast('내용 또는 첨부파일을 입력해주세요', 'error');
+        return;
+      }
+
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = '제출 중...';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+
+        // 파일 업로드
+        const attachments = [];
+        for (const file of files) {
+          const uploadRes = await fetch('/api/upload', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              file: file.data,
+              fileName: file.name,
+              mimeType: file.type,
+              academyId: studentInfo.academyId,
+              purpose: 'homework-submission'
+            })
+          });
+          const uploadData = await uploadRes.json();
+          if (uploadData.ok) {
+            attachments.push({
+              name: file.name,
+              url: uploadData.file.url,
+              type: file.type
+            });
+          }
+        }
+
+        const res = await fetch(`/api/academy/homework-submissions?academyId=${studentInfo.academyId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            homeworkId: hwId,
+            studentId: studentInfo.id,
+            content,
+            attachments
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          showToast('숙제가 제출되었습니다!', 'success');
+          filesByHomework[hwId] = [];
+          expandedHomework = null;
+          await loadHomework();
+        } else {
+          showToast(data.message || '제출 실패', 'error');
+        }
+      } catch (error) {
+        console.error('Submit homework error:', error);
+        showToast('제출 중 오류가 발생했습니다', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '제출하기';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

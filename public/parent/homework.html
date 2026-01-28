@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#667eea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-152x152.png">
+  <title>숙제 확인 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #667eea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --info: #3b82f6;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+      line-height: 1.6;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-title { font-size: 1.2rem; font-weight: 700; }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .student-selector {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      border: 1px solid var(--gray-200);
+    }
+
+    .student-selector-label {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-bottom: 10px;
+    }
+
+    .student-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .student-tab {
+      padding: 10px 18px;
+      background: var(--gray-100);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .student-tab.active {
+      background: rgba(102, 126, 234, 0.1);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: var(--gray-100);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .homework-card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .homework-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .homework-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 8px;
+    }
+
+    .homework-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .due-date {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+
+    .due-date.overdue { color: var(--error); font-weight: 600; }
+    .due-date.soon { color: var(--warning); font-weight: 600; }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-badge.pending { background: #fef3c7; color: #92400e; }
+    .status-badge.submitted { background: #dbeafe; color: #1d4ed8; }
+    .status-badge.graded { background: #d1fae5; color: #065f46; }
+
+    .homework-body { padding: 16px 20px; }
+
+    .homework-desc {
+      font-size: 0.95rem;
+      color: var(--gray-700);
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+
+    .grade-result {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.15) 100%);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .grade-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .grade-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #047857;
+      background: #d1fae5;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .grade-date {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+    }
+
+    .grade-score {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #065f46;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .grade-score-bar {
+      height: 8px;
+      background: rgba(5, 150, 105, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .grade-score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      border-radius: 4px;
+      transition: width 0.5s;
+    }
+
+    .grade-stars {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .grade-star {
+      font-size: 1.5rem;
+    }
+
+    .grade-star.filled { color: #fbbf24; }
+    .grade-star.empty { color: #e5e7eb; }
+
+    .grade-feedback-section {
+      background: white;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .grade-feedback-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      margin-bottom: 8px;
+    }
+
+    .grade-feedback {
+      font-size: 0.95rem;
+      color: var(--gray-700);
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .no-feedback {
+      color: var(--gray-400);
+      font-style: italic;
+    }
+
+    .submission-info {
+      background: var(--gray-50);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .submission-label {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-bottom: 8px;
+    }
+
+    .submission-content {
+      font-size: 0.95rem;
+      color: var(--gray-800);
+      white-space: pre-wrap;
+    }
+
+    .attachment-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .attachment-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--gray-100);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--gray-700);
+      text-decoration: none;
+    }
+
+    .attachment-item img {
+      max-width: 50px;
+      max-height: 50px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--gray-400);
+      padding: 40px;
+    }
+
+    /* Side Menu */
+    .menu-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: white;
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100%;
+      background: white;
+      z-index: 300;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.active {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sidebar-avatar {
+      width: 50px;
+      height: 50px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .sidebar-user-info {
+      flex: 1;
+    }
+
+    .sidebar-user-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .sidebar-user-type {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 0;
+      overflow-y: auto;
+    }
+
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      color: var(--gray-700);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .sidebar-nav-item:hover {
+      background: var(--gray-50);
+    }
+
+    .sidebar-nav-item.active {
+      color: var(--primary);
+      background: rgba(102, 126, 234, 0.08);
+      border-right: 3px solid var(--primary);
+    }
+
+    .sidebar-nav-item svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .sidebar-footer-text {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="menu-btn" onclick="openSidebar()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <h1 class="header-title">숙제 확인</h1>
+  </header>
+
+  <!-- 사이드 메뉴 -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" id="sidebarAvatar">-</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sidebarName">로딩 중...</div>
+        <div class="sidebar-user-type">학부모</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <a href="/parent/" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>홈</span>
+      </a>
+      <a href="/parent/attendance.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 11 12 14 22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>출결 확인</span>
+      </a>
+      <a href="/parent/payments.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+        <span>결제 내역</span>
+      </a>
+      <a href="/parent/notices.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>공지사항</span>
+      </a>
+      <a href="/parent/settings.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>설정</span>
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">Flow Mate v1.0.0</div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="student-selector" id="studentSelector" style="display: none;">
+      <div class="student-selector-label">자녀 선택</div>
+      <div class="student-tabs" id="studentTabs"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('pending', this)">진행중</button>
+      <button class="tab" onclick="switchTab('completed', this)">완료</button>
+    </div>
+
+    <div id="homeworkList">
+      <div class="empty-state">로딩 중...</div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let students = [];
+    let currentStudent = null;
+    let homeworkData = [];
+    let currentTab = 'pending';
+
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('active');
+      document.getElementById('sidebarOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // 사이드바 사용자 정보 설정
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      if (savedUser.name) {
+        document.getElementById('sidebarName').textContent = savedUser.name;
+        document.getElementById('sidebarAvatar').textContent = savedUser.name.charAt(0);
+      }
+
+      await loadStudents();
+    }
+
+    async function loadStudents() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/parent/students', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.students && data.students.length > 0) {
+          students = data.students;
+
+          if (students.length > 1) {
+            document.getElementById('studentSelector').style.display = 'block';
+            renderStudentTabs();
+          }
+
+          selectStudent(students[0]);
+        } else {
+          document.getElementById('homeworkList').innerHTML = '<div class="empty-state">등록된 자녀가 없습니다</div>';
+        }
+      } catch (error) {
+        console.error('Load students error:', error);
+      }
+    }
+
+    function renderStudentTabs() {
+      const tabs = document.getElementById('studentTabs');
+      tabs.innerHTML = students.map((s, i) => `
+        <button class="student-tab ${i === 0 ? 'active' : ''}" onclick="selectStudent(students[${i}], this)">
+          ${s.name}
+        </button>
+      `).join('');
+    }
+
+    function selectStudent(student, btn) {
+      currentStudent = student;
+
+      if (btn) {
+        document.querySelectorAll('.student-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+      }
+
+      loadHomework();
+    }
+
+    async function loadHomework() {
+      if (!currentStudent) return;
+
+      const container = document.getElementById('homeworkList');
+      container.innerHTML = '<div class="empty-state">로딩 중...</div>';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/homework-submissions?academyId=${currentStudent.academyId}&studentId=${currentStudent.id}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          homeworkData = data.homework || [];
+          renderHomework();
+        } else {
+          container.innerHTML = '<div class="empty-state">숙제를 불러올 수 없습니다</div>';
+        }
+      } catch (error) {
+        console.error('Load homework error:', error);
+        container.innerHTML = '<div class="empty-state">숙제를 불러올 수 없습니다</div>';
+      }
+    }
+
+    function switchTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderHomework();
+    }
+
+    function renderHomework() {
+      const container = document.getElementById('homeworkList');
+      const now = new Date();
+
+      const filtered = homeworkData.filter(hw => {
+        const isCompleted = hw.submission?.status === 'graded';
+        return currentTab === 'completed' ? isCompleted : !isCompleted;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">${currentTab === 'completed' ? '완료된 숙제가 없습니다' : '진행중인 숙제가 없습니다'}</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(hw => {
+        const dueDate = new Date(hw.dueDate);
+        const isOverdue = dueDate < now;
+        const isSoon = !isOverdue && (dueDate - now) < 24 * 60 * 60 * 1000;
+        const dueDateStr = dueDate.toLocaleDateString('ko-KR', {
+          month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        let statusBadge = '';
+        if (hw.submission?.status === 'graded') {
+          statusBadge = `<span class="status-badge graded">${hw.submission.score}점</span>`;
+        } else if (hw.submission?.status === 'submitted') {
+          statusBadge = '<span class="status-badge submitted">제출완료</span>';
+        } else {
+          statusBadge = '<span class="status-badge pending">미제출</span>';
+        }
+
+        let attachmentsHtml = '';
+        if (hw.attachments && hw.attachments.length > 0) {
+          attachmentsHtml = `
+            <div class="attachment-list">
+              ${hw.attachments.map(a => {
+                if (a.type?.startsWith('image/')) {
+                  return `<a href="${a.url}" target="_blank" class="attachment-item"><img src="${a.url}"></a>`;
+                }
+                return `<a href="${a.url}" target="_blank" class="attachment-item">📄 ${a.name}</a>`;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        let gradeResultHtml = '';
+        if (hw.submission?.status === 'graded') {
+          const score = hw.submission.score || 0;
+          const gradedAt = hw.submission.gradedAt ? new Date(hw.submission.gradedAt).toLocaleDateString('ko-KR', {
+            month: 'short', day: 'numeric'
+          }) : '';
+
+          // 별점 계산 (100점 만점 기준 5개)
+          const starCount = Math.round(score / 20);
+          let starsHtml = '';
+          for (let i = 0; i < 5; i++) {
+            starsHtml += `<span class="grade-star ${i < starCount ? 'filled' : 'empty'}">${i < starCount ? '★' : '☆'}</span>`;
+          }
+
+          gradeResultHtml = `
+            <div class="grade-result">
+              <div class="grade-header">
+                <span class="grade-label">채점 완료</span>
+                ${gradedAt ? `<span class="grade-date">${gradedAt}</span>` : ''}
+              </div>
+              <div class="grade-score">${score}점</div>
+              <div class="grade-score-bar">
+                <div class="grade-score-fill" style="width: ${score}%"></div>
+              </div>
+              <div class="grade-stars">${starsHtml}</div>
+              <div class="grade-feedback-section">
+                <div class="grade-feedback-label">선생님 피드백</div>
+                ${hw.submission.feedback
+                  ? `<div class="grade-feedback">${hw.submission.feedback}</div>`
+                  : `<div class="grade-feedback no-feedback">피드백이 없습니다</div>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        let submissionHtml = '';
+        if (hw.submission) {
+          const submittedAt = new Date(hw.submission.submittedAt).toLocaleDateString('ko-KR', {
+            month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+
+          let subAttachments = '';
+          if (hw.submission.attachments && hw.submission.attachments.length > 0) {
+            subAttachments = `
+              <div class="attachment-list">
+                ${hw.submission.attachments.map(a => {
+                  if (a.type?.startsWith('image/')) {
+                    return `<a href="${a.url}" target="_blank" class="attachment-item"><img src="${a.url}"></a>`;
+                  }
+                  return `<a href="${a.url}" target="_blank" class="attachment-item">📄 ${a.name}</a>`;
+                }).join('')}
+              </div>
+            `;
+          }
+
+          submissionHtml = `
+            <div class="submission-info">
+              <div class="submission-label">제출 내용 (${submittedAt})</div>
+              <div class="submission-content">${hw.submission.content || '(내용 없음)'}</div>
+              ${subAttachments}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="homework-card">
+            <div class="homework-header">
+              <div class="homework-title">${hw.title}</div>
+              <div class="homework-meta">
+                <span class="due-date ${isOverdue ? 'overdue' : (isSoon ? 'soon' : '')}">
+                  ${isOverdue ? '마감됨' : '마감'}: ${dueDateStr}
+                </span>
+                ${statusBadge}
+              </div>
+            </div>
+            <div class="homework-body">
+              ${hw.description ? `<div class="homework-desc">${hw.description}</div>` : ''}
+              ${attachmentsHtml}
+              ${gradeResultHtml}
+              ${submissionHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>

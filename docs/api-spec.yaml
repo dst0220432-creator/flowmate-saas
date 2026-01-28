@@ -1,0 +1,336 @@
+openapi: 3.0.3
+info:
+  title: Flow Mate API
+  description: |
+    영어학원 관리 SaaS 플랫폼 API
+
+    ## 인증
+    대부분의 API는 Bearer 토큰 인증이 필요합니다.
+    ```
+    Authorization: Bearer <token>
+    ```
+
+    ## 에러 응답
+    모든 에러 응답은 다음 형식을 따릅니다:
+    ```json
+    {
+      "ok": false,
+      "error": "ERROR_CODE",
+      "message": "사용자에게 표시할 메시지"
+    }
+    ```
+  version: 1.0.0
+  contact:
+    email: support@flowmate.kr
+
+servers:
+  - url: https://flowmate.vercel.app/api
+    description: 프로덕션
+  - url: http://localhost:3000/api
+    description: 로컬 개발
+
+tags:
+  - name: Health
+    description: 시스템 상태 확인
+  - name: Auth
+    description: 인증 관련 API
+  - name: Academy
+    description: 학원 관리 API
+  - name: Students
+    description: 학생 관리 API
+  - name: Attendance
+    description: 출결 관리 API
+  - name: Tuition
+    description: 수업료 관리 API
+  - name: Parent
+    description: 학부모용 API
+  - name: Student
+    description: 학생용 API
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: 서비스 상태 확인
+      description: 서비스 및 의존성 상태를 확인합니다
+      responses:
+        '200':
+          description: 서비스 정상
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: 서비스 장애
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 로그인
+      description: |
+        사용자 유형에 따라 다른 형식의 아이디를 사용합니다:
+        - 슈퍼관리자/학원관리자/강사: 이메일
+        - 학부모: 전화번호 (010-1234-5678)
+        - 학생: 학원코드-전화번호8자리-순번 (ACADEMY-12345678-01)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [loginId, password]
+              properties:
+                loginId:
+                  type: string
+                  example: "admin@academy.com"
+                password:
+                  type: string
+                  example: "password123!"
+                academyCode:
+                  type: string
+                  description: 특정 학원으로 로그인 시
+      responses:
+        '200':
+          description: 로그인 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: 인증 실패
+        '429':
+          description: 요청 한도 초과
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: 학부모 회원가입
+      description: SMS 인증 후 학부모 계정을 생성합니다
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [request_verification, verify_code, register]
+                phone:
+                  type: string
+                  example: "010-1234-5678"
+                code:
+                  type: string
+                  description: 6자리 인증번호
+                password:
+                  type: string
+                name:
+                  type: string
+      responses:
+        '200':
+          description: 성공
+        '400':
+          description: 잘못된 요청
+        '429':
+          description: SMS 발송 한도 초과
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: 현재 사용자 정보
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 사용자 정보
+        '401':
+          description: 인증 필요
+
+  /academy/students:
+    get:
+      tags: [Students]
+      summary: 학생 목록 조회
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: academyId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: classId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, graduated]
+      responses:
+        '200':
+          description: 학생 목록
+    post:
+      tags: [Students]
+      summary: 학생 등록
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentInput'
+      responses:
+        '201':
+          description: 등록 성공
+
+  /academy/classes:
+    get:
+      tags: [Academy]
+      summary: 반 목록 조회
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: academyId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 반 목록
+
+  /academy/attendance/tag:
+    post:
+      tags: [Attendance]
+      summary: 출석 태깅
+      description: 태블릿에서 학생 출석을 기록합니다
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [academyId, phone4]
+              properties:
+                academyId:
+                  type: string
+                phone4:
+                  type: string
+                  description: 전화번호 뒷 4자리
+      responses:
+        '200':
+          description: 출석 성공
+
+  /parent/students:
+    get:
+      tags: [Parent]
+      summary: 내 자녀 목록
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 자녀 목록
+
+  /parent/attendance:
+    get:
+      tags: [Parent]
+      summary: 자녀 출결 조회
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: month
+          in: query
+          schema:
+            type: string
+            example: "2024-01"
+      responses:
+        '200':
+          description: 출결 기록
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Firebase Custom Token 또는 Session Token
+
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+        checks:
+          type: object
+
+    LoginResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        customToken:
+          type: string
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+            type:
+              type: string
+              enum: [superadmin, academy_admin, teacher, parent, student]
+        academy:
+          type: object
+          properties:
+            id:
+              type: string
+            code:
+              type: string
+            name:
+              type: string
+
+    StudentInput:
+      type: object
+      required: [name, parentPhone]
+      properties:
+        name:
+          type: string
+        birth:
+          type: string
+          format: date
+        grade:
+          type: string
+        school:
+          type: string
+        parentPhone:
+          type: string
+        classIds:
+          type: array
+          items:
+            type: string
+
+    Error:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: false
+        error:
+          type: string
+        message:
+          type: string

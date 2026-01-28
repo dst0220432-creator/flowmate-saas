@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>구독 관리 - Flow Mate 플랫폼</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #667eea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-100);
+      min-height: 100vh;
+      color: var(--gray-800);
+    }
+
+    .header {
+      background: var(--gray-900);
+      color: white;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .admin-badge {
+      background: var(--error);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-left: 40px;
+    }
+
+    .nav-tab {
+      color: var(--gray-400);
+      padding: 8px 16px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .nav-tab:hover { color: white; background: var(--gray-800); }
+    .nav-tab.active { color: white; background: var(--gray-700); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid var(--gray-700);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid var(--gray-200);
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .stat-value.success { color: var(--success); }
+    .stat-value.warning { color: var(--warning); }
+    .stat-value.primary { color: var(--primary); }
+
+    .stat-label {
+      color: var(--gray-500);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .filters {
+      display: flex;
+      gap: 12px;
+      padding: 16px 24px;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .filter-select {
+      padding: 10px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: white;
+    }
+
+    .search-input {
+      flex: 1;
+      max-width: 300px;
+      padding: 10px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 16px 24px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    th {
+      background: var(--gray-50);
+      font-weight: 600;
+      color: var(--gray-700);
+      font-size: 0.85rem;
+    }
+
+    td { font-size: 0.9rem; }
+
+    .academy-name {
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-badge.active { background: #d1fae5; color: #065f46; }
+    .status-badge.trial { background: #dbeafe; color: #1d4ed8; }
+    .status-badge.expired { background: #fee2e2; color: #991b1b; }
+    .status-badge.pending { background: #fef3c7; color: #92400e; }
+
+    .plan-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+
+    .plan-badge.premium { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .plan-badge.basic { background: var(--gray-200); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-warning { background: var(--warning); color: white; }
+
+    .actions { display: flex; gap: 8px; }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .modal.hidden { display: none; }
+
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 { margin: 0; }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray-400);
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--gray-700);
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    @media (max-width: 1024px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .nav-tabs { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .stats-row { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">Flow Mate</div>
+      <div class="admin-badge">SUPER ADMIN</div>
+      <nav class="nav-tabs">
+        <a href="/superadmin/" class="nav-tab">대시보드</a>
+        <a href="/superadmin/subscriptions.html" class="nav-tab active">구독 관리</a>
+        <a href="/superadmin/logs.html" class="nav-tab">활동 로그</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span id="adminEmail" style="color: var(--gray-400); font-size: 0.9rem;"></span>
+      <button class="logout-btn" id="logoutBtn">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">구독 관리</h1>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value success" id="activeCount">0</div>
+        <div class="stat-label">활성 구독</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value primary" id="trialCount">0</div>
+        <div class="stat-label">무료 체험</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value warning" id="expiringCount">0</div>
+        <div class="stat-label">만료 예정 (7일내)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="revenueTotal">0원</div>
+        <div class="stat-label">이번 달 매출</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">학원 구독 현황</h2>
+        <button class="btn btn-primary" onclick="openAddModal()">+ 구독 추가</button>
+      </div>
+
+      <div class="filters">
+        <select class="filter-select" id="statusFilter" onchange="filterSubscriptions()">
+          <option value="">전체 상태</option>
+          <option value="active">활성</option>
+          <option value="trial">무료 체험</option>
+          <option value="expired">만료</option>
+          <option value="pending">대기</option>
+        </select>
+        <select class="filter-select" id="planFilter" onchange="filterSubscriptions()">
+          <option value="">전체 플랜</option>
+          <option value="basic">Basic</option>
+          <option value="premium">Premium</option>
+        </select>
+        <input type="text" class="search-input" id="searchInput" placeholder="학원명 검색..." oninput="filterSubscriptions()">
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>학원</th>
+              <th>플랜</th>
+              <th>상태</th>
+              <th>학생 수</th>
+              <th>만료일</th>
+              <th>월 결제액</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="subscriptionTable">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 40px; color: var(--gray-400);">로딩 중...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscription Modal -->
+  <div class="modal hidden" id="subscriptionModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">구독 관리</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editAcademyId">
+
+        <div class="form-group">
+          <label class="form-label">학원 선택</label>
+          <select class="form-select" id="academySelect">
+            <option value="">학원 선택...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">플랜</label>
+          <select class="form-select" id="planSelect">
+            <option value="trial">무료 체험 (30일)</option>
+            <option value="basic">Basic (월 99,000원)</option>
+            <option value="premium">Premium (월 199,000원)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">최대 학생 수</label>
+          <input type="number" class="form-input" id="maxStudents" value="50">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">만료일</label>
+          <input type="date" class="form-input" id="expiresAt">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">메모</label>
+          <input type="text" class="form-input" id="subscriptionMemo" placeholder="관리자 메모...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">취소</button>
+        <button class="btn btn-primary" onclick="saveSubscription()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academies = [];
+    let subscriptions = [];
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      if (savedUser.type !== 'superadmin') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      document.getElementById('adminEmail').textContent = savedUser.email || user.email;
+      await loadData();
+    }
+
+    async function loadData() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+
+        // Load academies
+        const academiesRes = await fetch('/api/superadmin/academies', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const academiesData = await academiesRes.json();
+
+        if (academiesData.ok) {
+          academies = academiesData.academies || [];
+
+          // Process subscriptions from academy data
+          subscriptions = academies.map(academy => ({
+            academyId: academy.id,
+            academyName: academy.name,
+            plan: academy.subscription?.plan || 'trial',
+            status: getSubscriptionStatus(academy.subscription),
+            maxStudents: academy.subscription?.maxStudents || 50,
+            currentStudents: academy.studentCount || 0,
+            expiresAt: academy.subscription?.expiresAt,
+            monthlyFee: getMonthlyFee(academy.subscription?.plan),
+            memo: academy.subscription?.memo
+          }));
+
+          renderStats();
+          renderSubscriptions(subscriptions);
+          populateAcademySelect();
+        }
+      } catch (error) {
+        console.error('Load data error:', error);
+      }
+    }
+
+    function getSubscriptionStatus(subscription) {
+      if (!subscription) return 'trial';
+
+      const expiresAt = subscription.expiresAt?.toDate?.() || new Date(subscription.expiresAt);
+      const now = new Date();
+
+      if (expiresAt < now) return 'expired';
+      if (subscription.plan === 'trial') return 'trial';
+      return 'active';
+    }
+
+    function getMonthlyFee(plan) {
+      const fees = { trial: 0, basic: 99000, premium: 199000 };
+      return fees[plan] || 0;
+    }
+
+    function renderStats() {
+      const active = subscriptions.filter(s => s.status === 'active').length;
+      const trial = subscriptions.filter(s => s.status === 'trial').length;
+
+      const sevenDaysLater = new Date();
+      sevenDaysLater.setDate(sevenDaysLater.getDate() + 7);
+      const expiring = subscriptions.filter(s => {
+        if (!s.expiresAt) return false;
+        const exp = new Date(s.expiresAt);
+        return exp > new Date() && exp <= sevenDaysLater;
+      }).length;
+
+      const revenue = subscriptions
+        .filter(s => s.status === 'active')
+        .reduce((sum, s) => sum + s.monthlyFee, 0);
+
+      document.getElementById('activeCount').textContent = active;
+      document.getElementById('trialCount').textContent = trial;
+      document.getElementById('expiringCount').textContent = expiring;
+      document.getElementById('revenueTotal').textContent = revenue.toLocaleString() + '원';
+    }
+
+    function renderSubscriptions(list) {
+      const tbody = document.getElementById('subscriptionTable');
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--gray-400);">구독 정보가 없습니다</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(sub => {
+        const statusLabels = { active: '활성', trial: '무료체험', expired: '만료', pending: '대기' };
+        const planLabels = { trial: 'Trial', basic: 'Basic', premium: 'Premium' };
+
+        return `
+          <tr>
+            <td>
+              <div class="academy-name">${sub.academyName}</div>
+            </td>
+            <td>
+              <span class="plan-badge ${sub.plan}">${planLabels[sub.plan] || sub.plan}</span>
+            </td>
+            <td>
+              <span class="status-badge ${sub.status}">${statusLabels[sub.status] || sub.status}</span>
+            </td>
+            <td>${sub.currentStudents}/${sub.maxStudents}명</td>
+            <td>${sub.expiresAt ? formatDate(sub.expiresAt) : '-'}</td>
+            <td>${sub.monthlyFee.toLocaleString()}원</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-sm btn-secondary" onclick="editSubscription('${sub.academyId}')">수정</button>
+                ${sub.status === 'expired' ? `
+                  <button class="btn btn-sm btn-success" onclick="renewSubscription('${sub.academyId}')">갱신</button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterSubscriptions() {
+      const status = document.getElementById('statusFilter').value;
+      const plan = document.getElementById('planFilter').value;
+      const search = document.getElementById('searchInput').value.toLowerCase();
+
+      let filtered = subscriptions;
+
+      if (status) {
+        filtered = filtered.filter(s => s.status === status);
+      }
+
+      if (plan) {
+        filtered = filtered.filter(s => s.plan === plan);
+      }
+
+      if (search) {
+        filtered = filtered.filter(s => s.academyName.toLowerCase().includes(search));
+      }
+
+      renderSubscriptions(filtered);
+    }
+
+    function populateAcademySelect() {
+      const select = document.getElementById('academySelect');
+      select.innerHTML = '<option value="">학원 선택...</option>' +
+        academies.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+    }
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = '구독 추가';
+      document.getElementById('editAcademyId').value = '';
+      document.getElementById('academySelect').value = '';
+      document.getElementById('academySelect').disabled = false;
+      document.getElementById('planSelect').value = 'trial';
+      document.getElementById('maxStudents').value = 50;
+
+      const defaultExpiry = new Date();
+      defaultExpiry.setDate(defaultExpiry.getDate() + 30);
+      document.getElementById('expiresAt').value = defaultExpiry.toISOString().split('T')[0];
+
+      document.getElementById('subscriptionMemo').value = '';
+      document.getElementById('subscriptionModal').classList.remove('hidden');
+    }
+
+    function editSubscription(academyId) {
+      const sub = subscriptions.find(s => s.academyId === academyId);
+      if (!sub) return;
+
+      document.getElementById('modalTitle').textContent = '구독 수정';
+      document.getElementById('editAcademyId').value = academyId;
+      document.getElementById('academySelect').value = academyId;
+      document.getElementById('academySelect').disabled = true;
+      document.getElementById('planSelect').value = sub.plan;
+      document.getElementById('maxStudents').value = sub.maxStudents;
+      document.getElementById('expiresAt').value = sub.expiresAt ? new Date(sub.expiresAt).toISOString().split('T')[0] : '';
+      document.getElementById('subscriptionMemo').value = sub.memo || '';
+
+      document.getElementById('subscriptionModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('subscriptionModal').classList.add('hidden');
+    }
+
+    async function saveSubscription() {
+      const academyId = document.getElementById('editAcademyId').value || document.getElementById('academySelect').value;
+      if (!academyId) {
+        alert('학원을 선택해주세요');
+        return;
+      }
+
+      const data = {
+        academyId,
+        subscription: {
+          plan: document.getElementById('planSelect').value,
+          maxStudents: parseInt(document.getElementById('maxStudents').value) || 50,
+          expiresAt: document.getElementById('expiresAt').value,
+          memo: document.getElementById('subscriptionMemo').value
+        }
+      };
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/superadmin/academies', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        if (result.ok) {
+          alert('저장되었습니다');
+          closeModal();
+          await loadData();
+        } else {
+          alert(result.error || '저장 실패');
+        }
+      } catch (error) {
+        console.error('Save error:', error);
+        alert('저장 중 오류가 발생했습니다');
+      }
+    }
+
+    async function renewSubscription(academyId) {
+      if (!confirm('구독을 갱신하시겠습니까?')) return;
+
+      const newExpiry = new Date();
+      newExpiry.setMonth(newExpiry.getMonth() + 1);
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/superadmin/academies', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            academyId,
+            subscription: {
+              expiresAt: newExpiry.toISOString()
+            }
+          })
+        });
+
+        const result = await res.json();
+        if (result.ok) {
+          alert('갱신되었습니다');
+          await loadData();
+        } else {
+          alert(result.error || '갱신 실패');
+        }
+      } catch (error) {
+        console.error('Renew error:', error);
+        alert('갱신 중 오류가 발생했습니다');
+      }
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('ko-KR');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

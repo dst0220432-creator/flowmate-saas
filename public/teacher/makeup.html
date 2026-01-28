@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>보강 관리 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab {
+      padding: 10px 20px;
+      border: none;
+      background: var(--gray-100);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .makeup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .makeup-card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      padding: 20px;
+    }
+
+    .makeup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .makeup-student {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--gray-900);
+    }
+
+    .makeup-class {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+
+    .makeup-status {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .makeup-status.pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .makeup-status.scheduled {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .makeup-status.completed {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .makeup-status.cancelled {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .makeup-dates {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .date-item {
+      padding: 12px;
+      background: var(--gray-50);
+      border-radius: 10px;
+    }
+
+    .date-label {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      margin-bottom: 4px;
+    }
+
+    .date-value {
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    .date-value.not-set {
+      color: var(--gray-400);
+      font-style: italic;
+    }
+
+    .makeup-reason {
+      font-size: 0.9rem;
+      color: var(--gray-600);
+      margin-bottom: 14px;
+      padding: 10px;
+      background: var(--gray-50);
+      border-radius: 8px;
+    }
+
+    .makeup-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .makeup-actions .btn {
+      flex: 1;
+      padding: 10px;
+      font-size: 0.85rem;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 20px;
+    }
+    .modal.hidden { display: none; }
+
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 { margin: 0; }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray-400);
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray-400);
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .summary-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--gray-200);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .summary-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .summary-value.pending { color: #f59e0b; }
+    .summary-value.scheduled { color: #3b82f6; }
+    .summary-value.completed { color: #10b981; }
+
+    .summary-label {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .summary-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">Flow Mate</div>
+        <div class="academy-name" id="academyName">학원명</div>
+      </div>
+      <div class="sidebar-menu">
+        <a href="/teacher/" class="menu-item">
+          <span class="menu-icon">🏠</span>
+          <span>대시보드</span>
+        </a>
+        <a href="/teacher/classes.html" class="menu-item">
+          <span class="menu-icon">📚</span>
+          <span>내 수업</span>
+        </a>
+        <a href="/teacher/students.html" class="menu-item">
+          <span class="menu-icon">👨‍🎓</span>
+          <span>학생 관리</span>
+        </a>
+        <a href="/teacher/attendance.html" class="menu-item">
+          <span class="menu-icon">✅</span>
+          <span>출석 체크</span>
+        </a>
+        <a href="/teacher/makeup.html" class="menu-item active">
+          <span class="menu-icon">🔄</span>
+          <span>보강 관리</span>
+        </a>
+        <a href="/teacher/homework.html" class="menu-item">
+          <span class="menu-icon">📝</span>
+          <span>숙제 관리</span>
+        </a>
+        <a href="/teacher/messages.html" class="menu-item">
+          <span class="menu-icon">💬</span>
+          <span>메시지</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">보강 관리</h1>
+          <p class="page-desc">결석 학생의 보강 수업을 관리합니다</p>
+        </div>
+        <button class="btn btn-primary" onclick="openCreateModal()">+ 보강 등록</button>
+      </div>
+
+      <div class="summary-cards" id="summaryCards">
+        <div class="summary-card">
+          <div class="summary-value" id="totalCount">0</div>
+          <div class="summary-label">전체</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value pending" id="pendingCount">0</div>
+          <div class="summary-label">미배정</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value scheduled" id="scheduledCount">0</div>
+          <div class="summary-label">예정</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value completed" id="completedCount">0</div>
+          <div class="summary-label">완료</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="filterByStatus('all', this)">전체</button>
+        <button class="tab" onclick="filterByStatus('pending', this)">미배정</button>
+        <button class="tab" onclick="filterByStatus('scheduled', this)">예정</button>
+        <button class="tab" onclick="filterByStatus('completed', this)">완료</button>
+      </div>
+
+      <div class="makeup-list" id="makeupList">
+        <div class="empty-state">로딩 중...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create/Edit Modal -->
+  <div class="modal hidden" id="makeupModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">보강 등록</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="makeupId">
+
+        <div class="form-group">
+          <label class="form-label">학생 *</label>
+          <select class="form-select" id="studentSelect" required>
+            <option value="">학생 선택</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">원 반 *</label>
+          <select class="form-select" id="originalClassSelect" required>
+            <option value="">반 선택</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">결석일 *</label>
+          <input type="date" class="form-input" id="absenceDate" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">결석 사유</label>
+          <input type="text" class="form-input" id="absenceReason" placeholder="결석 사유 입력">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">보강 반</label>
+          <select class="form-select" id="makeupClassSelect">
+            <option value="">미정</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">보강 날짜</label>
+          <input type="date" class="form-input" id="makeupDate">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">메모</label>
+          <textarea class="form-input" id="memo" rows="2" placeholder="메모"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">취소</button>
+        <button class="btn btn-primary" onclick="saveMakeup()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academyId = null;
+    let teacherId = null;
+    let myClasses = [];
+    let allStudents = [];
+    let allMakeups = [];
+    let currentFilter = 'all';
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+
+      if (savedUser.type !== 'teacher' && savedUser.type !== 'academy_admin') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      academyId = savedUser.academyId;
+      teacherId = savedUser.staffId || savedUser.id;
+
+      document.getElementById('academyName').textContent = savedAcademy.name || '학원';
+      document.getElementById('loadingPage').style.display = 'none';
+
+      await loadData();
+    }
+
+    async function loadData() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+
+        // Load classes
+        const classRes = await fetch(`/api/academy/classes?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const classData = await classRes.json();
+        if (classData.ok) {
+          myClasses = classData.classes || [];
+          populateClassSelects();
+        }
+
+        // Load students
+        const studentRes = await fetch(`/api/academy/students?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const studentData = await studentRes.json();
+        if (studentData.ok) {
+          allStudents = studentData.students || [];
+          populateStudentSelect();
+        }
+
+        // Load makeups
+        await loadMakeups();
+      } catch (error) {
+        console.error('Load data error:', error);
+      }
+    }
+
+    async function loadMakeups() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/attendance/makeup?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          allMakeups = data.makeups || [];
+          updateSummary();
+          renderMakeups();
+        }
+      } catch (error) {
+        console.error('Load makeups error:', error);
+      }
+    }
+
+    function updateSummary() {
+      const pending = allMakeups.filter(m => m.status === 'pending').length;
+      const scheduled = allMakeups.filter(m => m.status === 'scheduled').length;
+      const completed = allMakeups.filter(m => m.status === 'completed').length;
+
+      document.getElementById('totalCount').textContent = allMakeups.length;
+      document.getElementById('pendingCount').textContent = pending;
+      document.getElementById('scheduledCount').textContent = scheduled;
+      document.getElementById('completedCount').textContent = completed;
+    }
+
+    function populateClassSelects() {
+      const options = myClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      document.getElementById('originalClassSelect').innerHTML = '<option value="">반 선택</option>' + options;
+      document.getElementById('makeupClassSelect').innerHTML = '<option value="">미정</option>' + options;
+    }
+
+    function populateStudentSelect() {
+      const select = document.getElementById('studentSelect');
+      select.innerHTML = '<option value="">학생 선택</option>' +
+        allStudents.map(s => `<option value="${s.id}" data-name="${s.studentName}">${s.studentName}</option>`).join('');
+    }
+
+    function filterByStatus(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderMakeups();
+    }
+
+    function renderMakeups() {
+      const container = document.getElementById('makeupList');
+
+      let filtered = allMakeups;
+      if (currentFilter !== 'all') {
+        filtered = allMakeups.filter(m => m.status === currentFilter);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state">보강 내역이 없습니다</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(makeup => {
+        const absenceDate = makeup.absenceDate ? new Date(makeup.absenceDate).toLocaleDateString('ko-KR') : '-';
+        const makeupDate = makeup.makeupDate ? new Date(makeup.makeupDate).toLocaleDateString('ko-KR') : null;
+
+        const statusLabels = {
+          pending: '미배정',
+          scheduled: '예정',
+          completed: '완료',
+          cancelled: '취소'
+        };
+
+        return `
+          <div class="makeup-card">
+            <div class="makeup-header">
+              <div>
+                <div class="makeup-student">${makeup.studentName}</div>
+                <div class="makeup-class">${makeup.originalClassName || '반 정보 없음'}</div>
+              </div>
+              <span class="makeup-status ${makeup.status}">${statusLabels[makeup.status] || makeup.status}</span>
+            </div>
+
+            <div class="makeup-dates">
+              <div class="date-item">
+                <div class="date-label">결석일</div>
+                <div class="date-value">${absenceDate}</div>
+              </div>
+              <div class="date-item">
+                <div class="date-label">보강 예정일</div>
+                <div class="date-value ${!makeupDate ? 'not-set' : ''}">${makeupDate || '미정'}</div>
+              </div>
+            </div>
+
+            ${makeup.absenceReason ? `<div class="makeup-reason">${makeup.absenceReason}</div>` : ''}
+
+            <div class="makeup-actions">
+              ${makeup.status === 'pending' || makeup.status === 'scheduled' ? `
+                <button class="btn btn-secondary" onclick="editMakeup('${makeup.id}')">수정</button>
+                ${makeup.status === 'scheduled' ? `<button class="btn btn-primary" onclick="completeMakeup('${makeup.id}')">완료</button>` : ''}
+                <button class="btn btn-secondary" onclick="deleteMakeup('${makeup.id}')" style="color: var(--error);">삭제</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCreateModal() {
+      document.getElementById('modalTitle').textContent = '보강 등록';
+      document.getElementById('makeupId').value = '';
+      document.getElementById('studentSelect').value = '';
+      document.getElementById('originalClassSelect').value = '';
+      document.getElementById('absenceDate').value = '';
+      document.getElementById('absenceReason').value = '';
+      document.getElementById('makeupClassSelect').value = '';
+      document.getElementById('makeupDate').value = '';
+      document.getElementById('memo').value = '';
+
+      document.getElementById('makeupModal').classList.remove('hidden');
+    }
+
+    function editMakeup(makeupId) {
+      const makeup = allMakeups.find(m => m.id === makeupId);
+      if (!makeup) return;
+
+      document.getElementById('modalTitle').textContent = '보강 수정';
+      document.getElementById('makeupId').value = makeupId;
+      document.getElementById('studentSelect').value = makeup.studentId || '';
+      document.getElementById('originalClassSelect').value = makeup.originalClassId || '';
+      document.getElementById('absenceDate').value = makeup.absenceDate ? new Date(makeup.absenceDate).toISOString().split('T')[0] : '';
+      document.getElementById('absenceReason').value = makeup.absenceReason || '';
+      document.getElementById('makeupClassSelect').value = makeup.makeupClassId || '';
+      document.getElementById('makeupDate').value = makeup.makeupDate ? new Date(makeup.makeupDate).toISOString().split('T')[0] : '';
+      document.getElementById('memo').value = makeup.memo || '';
+
+      document.getElementById('makeupModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('makeupModal').classList.add('hidden');
+    }
+
+    async function saveMakeup() {
+      const makeupId = document.getElementById('makeupId').value;
+      const studentId = document.getElementById('studentSelect').value;
+      const studentName = document.getElementById('studentSelect').selectedOptions[0]?.dataset?.name;
+      const originalClassId = document.getElementById('originalClassSelect').value;
+      const originalClassName = document.getElementById('originalClassSelect').selectedOptions[0]?.text;
+      const absenceDate = document.getElementById('absenceDate').value;
+      const absenceReason = document.getElementById('absenceReason').value;
+      const makeupClassId = document.getElementById('makeupClassSelect').value;
+      const makeupClassName = document.getElementById('makeupClassSelect').selectedOptions[0]?.text;
+      const makeupDate = document.getElementById('makeupDate').value;
+      const memo = document.getElementById('memo').value;
+
+      if (!studentId || !originalClassId || !absenceDate) {
+        alert('학생, 원 반, 결석일은 필수입니다');
+        return;
+      }
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+
+        const body = {
+          studentId,
+          studentName,
+          originalClassId,
+          originalClassName,
+          absenceDate,
+          absenceReason,
+          makeupClassId: makeupClassId || null,
+          makeupClassName: makeupClassName !== '미정' ? makeupClassName : null,
+          makeupDate: makeupDate || null,
+          memo
+        };
+
+        let res;
+        if (makeupId) {
+          // Update
+          res = await fetch(`/api/academy/attendance/makeup?academyId=${academyId}&makeupId=${makeupId}`, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+        } else {
+          // Create
+          res = await fetch(`/api/academy/attendance/makeup?academyId=${academyId}`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+        }
+
+        const data = await res.json();
+        if (data.ok) {
+          closeModal();
+          await loadMakeups();
+        } else {
+          alert(data.message || '저장 실패');
+        }
+      } catch (error) {
+        console.error('Save makeup error:', error);
+        alert('저장 중 오류가 발생했습니다');
+      }
+    }
+
+    async function completeMakeup(makeupId) {
+      if (!confirm('보강을 완료 처리하시겠습니까?')) return;
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/attendance/makeup?academyId=${academyId}&makeupId=${makeupId}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ status: 'completed' })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          await loadMakeups();
+        } else {
+          alert(data.message || '처리 실패');
+        }
+      } catch (error) {
+        console.error('Complete makeup error:', error);
+      }
+    }
+
+    async function deleteMakeup(makeupId) {
+      if (!confirm('보강을 삭제하시겠습니까?')) return;
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/attendance/makeup?academyId=${academyId}&makeupId=${makeupId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          await loadMakeups();
+        } else {
+          alert(data.message || '삭제 실패');
+        }
+      } catch (error) {
+        console.error('Delete makeup error:', error);
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

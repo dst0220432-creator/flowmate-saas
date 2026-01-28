@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>강사 대시보드 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid var(--gray-200);
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+    .stat-card.primary { border-left: 4px solid var(--primary); }
+    .stat-card.success { border-left: 4px solid #10b981; }
+    .stat-card.warning { border-left: 4px solid #f59e0b; }
+    .stat-card.info { border-left: 4px solid #3b82f6; }
+
+    .today-classes {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 24px;
+    }
+    .section-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .class-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .class-item:last-child { border-bottom: none; }
+    .class-time {
+      min-width: 80px;
+      padding: 10px;
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .class-info { flex: 1; }
+    .class-name {
+      font-weight: 600;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+    .class-students {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+    .class-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .quick-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 20px;
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--gray-700);
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .quick-action:hover {
+      border-color: var(--primary);
+      background: rgba(102, 126, 234, 0.05);
+    }
+    .quick-action-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--gray-100);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .pending-list {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+    }
+    .pending-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .pending-item:last-child { border-bottom: none; }
+    .pending-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pending-badge.homework { background: #dbeafe; color: #1d4ed8; }
+    .pending-badge.attendance { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">Flow Mate</div>
+        <div class="academy-name" id="academyName">학원명</div>
+      </div>
+      <div class="sidebar-menu">
+        <a href="/teacher/" class="menu-item active">
+          <span class="menu-icon">🏠</span>
+          <span>대시보드</span>
+        </a>
+        <a href="/teacher/classes.html" class="menu-item">
+          <span class="menu-icon">📚</span>
+          <span>내 수업</span>
+        </a>
+        <a href="/teacher/students.html" class="menu-item">
+          <span class="menu-icon">👨‍🎓</span>
+          <span>학생 관리</span>
+        </a>
+        <a href="/teacher/attendance.html" class="menu-item">
+          <span class="menu-icon">✅</span>
+          <span>출석 체크</span>
+        </a>
+        <a href="/teacher/makeup.html" class="menu-item">
+          <span class="menu-icon">🔄</span>
+          <span>보강 관리</span>
+        </a>
+        <a href="/teacher/homework.html" class="menu-item">
+          <span class="menu-icon">📝</span>
+          <span>숙제 관리</span>
+        </a>
+        <a href="/teacher/messages.html" class="menu-item">
+          <span class="menu-icon">💬</span>
+          <span>메시지</span>
+        </a>
+        <a href="/academy/ai/variants.html" class="menu-item">
+          <span class="menu-icon">🤖</span>
+          <span>AI 도구</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">안녕하세요, <span id="teacherName">선생님</span></h1>
+          <p class="page-desc" id="todayDate">오늘의 수업을 확인하세요</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card primary">
+          <div class="stat-value" id="todayClasses">0</div>
+          <div class="stat-label">오늘 수업</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-value" id="totalStudents">0</div>
+          <div class="stat-label">담당 학생</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="stat-value" id="pendingHomework">0</div>
+          <div class="stat-label">미채점 숙제</div>
+        </div>
+        <div class="stat-card info">
+          <div class="stat-value" id="unreadMessages">0</div>
+          <div class="stat-label">새 메시지</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <a href="/teacher/attendance.html" class="quick-action">
+          <div class="quick-action-icon">✅</div>
+          <span>출석 체크</span>
+        </a>
+        <a href="/teacher/homework.html?action=create" class="quick-action">
+          <div class="quick-action-icon">📝</div>
+          <span>숙제 등록</span>
+        </a>
+        <a href="/teacher/messages.html" class="quick-action">
+          <div class="quick-action-icon">💬</div>
+          <span>메시지 보내기</span>
+        </a>
+        <a href="/academy/ai/report.html" class="quick-action">
+          <div class="quick-action-icon">📊</div>
+          <span>리포트 작성</span>
+        </a>
+      </div>
+
+      <!-- Today's Classes -->
+      <div class="today-classes">
+        <div class="section-header">
+          <h2 class="section-title">오늘의 수업</h2>
+        </div>
+        <div id="todayClassList">
+          <div class="class-item" style="justify-content: center; color: var(--gray-400);">
+            로딩 중...
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Items -->
+      <div class="pending-list">
+        <div class="section-header">
+          <h2 class="section-title">처리 필요</h2>
+        </div>
+        <div id="pendingList">
+          <div class="pending-item" style="justify-content: center; color: var(--gray-400);">
+            로딩 중...
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academyId = null;
+    let teacherId = null;
+    let myClasses = [];
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+
+      if (savedUser.type !== 'teacher') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      academyId = savedUser.academyId;
+      teacherId = savedUser.staffId || savedUser.id;
+
+      document.getElementById('teacherName').textContent = savedUser.name || '선생님';
+      document.getElementById('academyName').textContent = savedAcademy.name || '학원';
+
+      const today = new Date();
+      const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+      document.getElementById('todayDate').textContent = today.toLocaleDateString('ko-KR', options);
+
+      document.getElementById('loadingPage').style.display = 'none';
+
+      await loadData();
+    }
+
+    async function loadData() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+
+        // 담당 반 조회
+        const classRes = await fetch(`/api/academy/classes?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const classData = await classRes.json();
+
+        if (classData.ok) {
+          myClasses = classData.classes.filter(c => c.teacherId === teacherId);
+          renderTodayClasses();
+          await loadStudentCount();
+        }
+
+        // 미채점 숙제 조회
+        await loadPendingHomework();
+
+        // 메시지 조회
+        await loadMessages();
+
+      } catch (error) {
+        console.error('Load data error:', error);
+      }
+    }
+
+    function renderTodayClasses() {
+      const container = document.getElementById('todayClassList');
+      const today = new Date();
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const todayDay = dayNames[today.getDay()];
+
+      const todayClasses = myClasses.filter(c => c.days && c.days.includes(todayDay));
+
+      document.getElementById('todayClasses').textContent = todayClasses.length;
+
+      if (todayClasses.length === 0) {
+        container.innerHTML = '<div class="class-item" style="justify-content: center; color: var(--gray-400);">오늘 예정된 수업이 없습니다</div>';
+        return;
+      }
+
+      // 시간순 정렬
+      todayClasses.sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+
+      container.innerHTML = todayClasses.map(cls => `
+        <div class="class-item">
+          <div class="class-time">${cls.startTime || '-'}</div>
+          <div class="class-info">
+            <div class="class-name">${cls.name}</div>
+            <div class="class-students">${cls.studentCount || 0}명</div>
+          </div>
+          <div class="class-actions">
+            <a href="/teacher/attendance.html?classId=${cls.id}" class="btn btn-sm btn-primary">출석</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadStudentCount() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        let total = 0;
+
+        for (const cls of myClasses) {
+          total += cls.studentCount || 0;
+        }
+
+        document.getElementById('totalStudents').textContent = total;
+      } catch (error) {
+        console.error('Load student count error:', error);
+      }
+    }
+
+    async function loadPendingHomework() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/homework?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          const myHomework = data.homework.filter(hw =>
+            hw.classIds?.some(cid => myClasses.some(mc => mc.id === cid))
+          );
+
+          let pendingCount = 0;
+          const pendingItems = [];
+
+          for (const hw of myHomework) {
+            const pending = (hw.submissionCount || 0) - (hw.gradedCount || 0);
+            if (pending > 0) {
+              pendingCount += pending;
+              pendingItems.push({
+                type: 'homework',
+                title: hw.title,
+                count: pending,
+                id: hw.id
+              });
+            }
+          }
+
+          document.getElementById('pendingHomework').textContent = pendingCount;
+          renderPendingList(pendingItems);
+        }
+      } catch (error) {
+        console.error('Load homework error:', error);
+      }
+    }
+
+    function renderPendingList(items) {
+      const container = document.getElementById('pendingList');
+
+      if (items.length === 0) {
+        container.innerHTML = '<div class="pending-item" style="justify-content: center; color: var(--gray-400);">처리할 항목이 없습니다</div>';
+        return;
+      }
+
+      container.innerHTML = items.slice(0, 5).map(item => `
+        <a href="/teacher/homework.html?id=${item.id}" class="pending-item" style="text-decoration: none; color: inherit;">
+          <span class="pending-badge ${item.type}">${item.type === 'homework' ? '숙제' : '출결'}</span>
+          <span style="flex: 1;">${item.title}</span>
+          <span style="color: var(--primary); font-weight: 600;">${item.count}건</span>
+        </a>
+      `).join('');
+    }
+
+    async function loadMessages() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/messages?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.conversations) {
+          // 읽지 않은 메시지 수 계산
+          const unreadCount = data.conversations.reduce((sum, conv) => {
+            return sum + (conv.unreadByTeacher || 0);
+          }, 0);
+          document.getElementById('unreadMessages').textContent = unreadCount.toString();
+        }
+      } catch (error) {
+        console.error('Load messages error:', error);
+        document.getElementById('unreadMessages').textContent = '0';
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

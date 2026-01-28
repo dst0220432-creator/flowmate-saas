@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#667eea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-152x152.png">
+  <title>출결 현황 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #667eea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+    }
+    .header {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-title { font-size: 1.1rem; font-weight: 600; color: var(--gray-900); flex: 1; text-align: center; }
+    .back-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-600);
+      display: flex;
+      align-items: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .month-selector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .month-btn {
+      background: white;
+      border: 1px solid var(--gray-200);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--gray-600);
+    }
+    .month-label { font-size: 1.1rem; font-weight: 600; color: var(--gray-900); min-width: 120px; text-align: center; }
+    .summary-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+    .summary-item { padding: 12px 8px; background: var(--gray-50); border-radius: 10px; }
+    .summary-value { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); }
+    .summary-value.present { color: var(--success); }
+    .summary-value.late { color: var(--warning); }
+    .summary-value.absent { color: var(--error); }
+    .summary-label { font-size: 0.75rem; color: var(--gray-500); margin-top: 4px; }
+    .calendar-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .calendar-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .calendar-weekday { font-size: 0.8rem; font-weight: 600; color: var(--gray-500); padding: 8px 0; }
+    .calendar-weekday:first-child { color: var(--error); }
+    .calendar-weekday:last-child { color: var(--primary); }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--gray-700);
+      position: relative;
+    }
+    .calendar-day.empty { color: transparent; }
+    .calendar-day.today { background: var(--gray-100); font-weight: 700; }
+    .calendar-day .status {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 4px;
+    }
+    .calendar-day .status.present { background: var(--success); }
+    .calendar-day .status.late { background: var(--warning); }
+    .calendar-day .status.absent { background: var(--error); }
+    .list-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+    .list-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-100); font-weight: 600; color: var(--gray-900); }
+    .list-item {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      gap: 14px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .list-icon.present { background: #d1fae5; color: #065f46; }
+    .list-icon.late { background: #fef3c7; color: #92400e; }
+    .list-icon.absent { background: #fee2e2; color: #991b1b; }
+    .list-info { flex: 1; }
+    .list-date { font-weight: 600; color: var(--gray-900); font-size: 0.95rem; }
+    .list-time { font-size: 0.85rem; color: var(--gray-500); }
+    /* Side Menu */
+    .menu-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-600);
+      display: flex;
+      align-items: center;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    .sidebar-overlay.active { opacity: 1; visibility: visible; }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100%;
+      background: white;
+      z-index: 300;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar.active { transform: translateX(0); }
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .sidebar-avatar {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: white;
+    }
+    .sidebar-user-info { flex: 1; }
+    .sidebar-user-name { font-weight: 600; color: var(--gray-900); font-size: 1rem; }
+    .sidebar-user-type { font-size: 0.8rem; color: var(--gray-500); margin-top: 2px; }
+    .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      color: var(--gray-700);
+      text-decoration: none;
+      font-weight: 500;
+      gap: 14px;
+      transition: background 0.2s;
+    }
+    .sidebar-nav-item:hover { background: var(--gray-50); }
+    .sidebar-nav-item.active { color: var(--primary); background: rgba(102, 126, 234, 0.08); }
+    .sidebar-nav-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+    .sidebar-divider { height: 1px; background: var(--gray-200); margin: 8px 20px; }
+    .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--gray-200); }
+    .sidebar-footer-text { font-size: 0.8rem; color: var(--gray-400); text-align: center; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--gray-500); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="menu-btn" onclick="openSidebar()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <h1 class="header-title">출결 현황</h1>
+    <div style="width: 40px;"></div>
+  </header>
+
+  <!-- 사이드 메뉴 -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" id="sidebarAvatar">-</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sidebarName">로딩 중...</div>
+        <div class="sidebar-user-type">학부모</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <a href="/parent/" class="sidebar-nav-item">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <span>홈</span>
+      </a>
+      <a href="/parent/attendance.html" class="sidebar-nav-item active">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <span>출결 확인</span>
+      </a>
+      <a href="/parent/payments.html" class="sidebar-nav-item">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+        <span>결제 내역</span>
+      </a>
+      <a href="/parent/notices.html" class="sidebar-nav-item">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <span>공지사항</span>
+      </a>
+      <div class="sidebar-divider"></div>
+      <a href="/parent/settings.html" class="sidebar-nav-item">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <span>설정</span>
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">Flow Mate v1.0.0</div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="month-selector">
+      <button class="month-btn" onclick="changeMonth(-1)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+      <div class="month-label" id="monthLabel">2025년 1월</div>
+      <button class="month-btn" onclick="changeMonth(1)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-value" id="totalCount">0</div>
+          <div class="summary-label">수업일</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value present" id="presentCount">0</div>
+          <div class="summary-label">출석</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value late" id="lateCount">0</div>
+          <div class="summary-label">지각</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value absent" id="absentCount">0</div>
+          <div class="summary-label">결석</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="calendar-card">
+      <div class="calendar-header">
+        <div class="calendar-weekday">일</div>
+        <div class="calendar-weekday">월</div>
+        <div class="calendar-weekday">화</div>
+        <div class="calendar-weekday">수</div>
+        <div class="calendar-weekday">목</div>
+        <div class="calendar-weekday">금</div>
+        <div class="calendar-weekday">토</div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid">
+        <!-- 동적 생성 -->
+      </div>
+    </div>
+
+    <div class="list-card">
+      <div class="list-header">출결 기록</div>
+      <div id="attendanceList">
+        <div class="empty-state">출결 기록이 없습니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth();
+    let attendanceData = {};
+    let currentStudent = null;
+    let students = [];
+
+    // 사이드바 함수
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('active');
+      document.getElementById('sidebarOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // 사이드바 사용자 정보
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      if (savedUser.name) {
+        document.getElementById('sidebarName').textContent = savedUser.name;
+        document.getElementById('sidebarAvatar').textContent = savedUser.name.charAt(0);
+      }
+
+      // 먼저 학생 목록 로드
+      await loadStudents();
+      renderCalendar();
+      loadAttendance();
+    }
+
+    async function loadStudents() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/parent/students', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.students && data.students.length > 0) {
+          students = data.students;
+          currentStudent = students[0];
+        }
+      } catch (error) {
+        console.error('Load students error:', error);
+      }
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      } else if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      renderCalendar();
+      loadAttendance();
+    }
+
+    function renderCalendar() {
+      document.getElementById('monthLabel').textContent = `${currentYear}년 ${currentMonth + 1}월`;
+
+      const grid = document.getElementById('calendarGrid');
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const today = new Date();
+      const isCurrentMonth = today.getFullYear() === currentYear && today.getMonth() === currentMonth;
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += '<div class="calendar-day empty"></div>';
+      }
+      for (let d = 1; d <= lastDate; d++) {
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = isCurrentMonth && d === today.getDate();
+        const status = attendanceData[dateStr];
+        html += `
+          <div class="calendar-day ${isToday ? 'today' : ''}">
+            ${d}
+            ${status ? `<div class="status ${status}"></div>` : ''}
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    async function loadAttendance() {
+      if (!currentStudent) {
+        attendanceData = {};
+        renderCalendar();
+        updateSummary();
+        renderList();
+        return;
+      }
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const month = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+        const res = await fetch(
+          `/api/parent/attendance?academyId=${currentStudent.academyId}&studentId=${currentStudent.id}&month=${month}`,
+          { headers: { 'Authorization': `Bearer ${token}` } }
+        );
+        const data = await res.json();
+
+        if (data.ok && data.records) {
+          // 레코드를 날짜 기반 객체로 변환
+          attendanceData = {};
+          data.records.forEach(record => {
+            if (record.date) {
+              attendanceData[record.date] = record.status;
+            }
+          });
+
+          // 요약 데이터 업데이트
+          if (data.summary) {
+            document.getElementById('totalCount').textContent = data.summary.total || 0;
+            document.getElementById('presentCount').textContent = data.summary.present || 0;
+            document.getElementById('lateCount').textContent = data.summary.late || 0;
+            document.getElementById('absentCount').textContent = data.summary.absent || 0;
+          }
+        } else {
+          attendanceData = {};
+          updateSummary();
+        }
+
+        renderCalendar();
+        renderList();
+      } catch (error) {
+        console.error('Load attendance error:', error);
+        attendanceData = {};
+        renderCalendar();
+        updateSummary();
+        renderList();
+      }
+    }
+
+    function updateSummary() {
+      const values = Object.values(attendanceData);
+      const total = values.length;
+      const present = values.filter(v => v === 'present').length;
+      const late = values.filter(v => v === 'late').length;
+      const absent = values.filter(v => v === 'absent').length;
+
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('presentCount').textContent = present;
+      document.getElementById('lateCount').textContent = late;
+      document.getElementById('absentCount').textContent = absent;
+    }
+
+    function renderList() {
+      const list = document.getElementById('attendanceList');
+      const entries = Object.entries(attendanceData).sort((a, b) => b[0].localeCompare(a[0]));
+
+      if (entries.length === 0) {
+        list.innerHTML = '<div class="empty-state">출결 기록이 없습니다.</div>';
+        return;
+      }
+
+      const statusLabel = { present: '출석', late: '지각', absent: '결석' };
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+
+      list.innerHTML = entries.map(([date, status]) => {
+        const d = new Date(date);
+        const weekday = weekdays[d.getDay()];
+        return `
+          <div class="list-item">
+            <div class="list-icon ${status}">${statusLabel[status].charAt(0)}</div>
+            <div class="list-info">
+              <div class="list-date">${currentMonth + 1}월 ${d.getDate()}일 (${weekday})</div>
+              <div class="list-time">${statusLabel[status]}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>

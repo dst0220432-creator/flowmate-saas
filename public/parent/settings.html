@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#667eea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-152x152.png">
+  <title>설정 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #667eea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+    }
+    .header {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-title { font-size: 1.1rem; font-weight: 600; color: var(--gray-900); flex: 1; text-align: center; }
+    .back-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-600);
+      display: flex;
+      align-items: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .profile-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 2rem;
+      font-weight: 700;
+      color: white;
+    }
+    .profile-name { font-size: 1.3rem; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+    .profile-phone { font-size: 0.95rem; color: var(--gray-500); }
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      font-weight: 600;
+      color: var(--gray-900);
+      font-size: 0.95rem;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .menu-item:hover { background: var(--gray-50); }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--gray-100);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 14px;
+      font-size: 1.1rem;
+    }
+    .menu-label { flex: 1; font-weight: 500; color: var(--gray-800); }
+    .menu-arrow { color: var(--gray-400); }
+    .menu-value { color: var(--gray-500); font-size: 0.9rem; margin-right: 8px; }
+    .toggle-switch {
+      width: 48px;
+      height: 28px;
+      background: var(--gray-200);
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle-switch.active { background: var(--primary); }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: white;
+      border-radius: 12px;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .toggle-switch.active::after { transform: translateX(20px); }
+    .logout-btn {
+      width: 100%;
+      background: white;
+      border: 1px solid var(--error);
+      color: var(--error);
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .logout-btn:hover { background: #fef2f2; }
+    .version { text-align: center; color: var(--gray-400); font-size: 0.85rem; margin-top: 24px; }
+    /* Side Menu */
+    .menu-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-600);
+      display: flex;
+      align-items: center;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100%;
+      background: white;
+      z-index: 300;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar.active {
+      transform: translateX(0);
+    }
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .sidebar-avatar {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: white;
+    }
+    .sidebar-user-info { flex: 1; }
+    .sidebar-user-name { font-weight: 600; color: var(--gray-900); font-size: 1rem; }
+    .sidebar-user-type { font-size: 0.8rem; color: var(--gray-500); margin-top: 2px; }
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 0;
+      overflow-y: auto;
+    }
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      color: var(--gray-700);
+      text-decoration: none;
+      font-weight: 500;
+      gap: 14px;
+      transition: background 0.2s;
+    }
+    .sidebar-nav-item:hover { background: var(--gray-50); }
+    .sidebar-nav-item.active {
+      color: var(--primary);
+      background: rgba(102, 126, 234, 0.08);
+    }
+    .sidebar-nav-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sidebar-divider {
+      height: 1px;
+      background: var(--gray-200);
+      margin: 8px 20px;
+    }
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--gray-200);
+    }
+    .sidebar-footer-text {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      text-align: center;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      transform: translateY(20px);
+      transition: transform 0.2s;
+    }
+    .modal-overlay.active .modal {
+      transform: translateY(0);
+    }
+    .modal-header {
+      padding: 20px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-400);
+      border-radius: 8px;
+    }
+    .modal-close:hover { background: var(--gray-100); }
+    .modal-body { padding: 20px; }
+    .modal-footer {
+      padding: 0 20px 20px;
+      display: flex;
+      gap: 12px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .form-hint {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 6px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      flex: 1;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .btn-secondary {
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      padding: 14px 24px;
+      background: var(--gray-900);
+      color: white;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 9999;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--error); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <button class="menu-btn" onclick="openSidebar()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <h1 class="header-title">설정</h1>
+    <div style="width: 40px;"></div>
+  </header>
+
+  <!-- 사이드 메뉴 -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" id="sidebarAvatar">-</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sidebarName">로딩 중...</div>
+        <div class="sidebar-user-type">학부모</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <a href="/parent/" class="sidebar-nav-item">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <span>홈</span>
+      </a>
+      <a href="/parent/attendance.html" class="sidebar-nav-item">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <span>출결 확인</span>
+      </a>
+      <a href="/parent/payments.html" class="sidebar-nav-item">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+        <span>결제 내역</span>
+      </a>
+      <a href="/parent/notices.html" class="sidebar-nav-item">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <span>공지사항</span>
+      </a>
+      <div class="sidebar-divider"></div>
+      <a href="/parent/settings.html" class="sidebar-nav-item active">
+        <div class="sidebar-nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <span>설정</span>
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">Flow Mate v1.0.0</div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="profile-card">
+      <div class="profile-avatar" id="profileAvatar">-</div>
+      <div class="profile-name" id="profileName">로딩 중...</div>
+      <div class="profile-phone" id="profilePhone">-</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">계정</div>
+      <div class="menu-item" onclick="showPasswordModal()">
+        <div class="menu-icon">🔒</div>
+        <div class="menu-label">비밀번호 변경</div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item" onclick="showProfileModal()">
+        <div class="menu-icon">👤</div>
+        <div class="menu-label">프로필 수정</div>
+        <div class="menu-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">알림</div>
+      <div class="menu-item">
+        <div class="menu-icon">🔔</div>
+        <div class="menu-label">출결 알림</div>
+        <div class="toggle-switch active" id="notifyAttendance" data-key="attendance" onclick="toggleSetting(this)"></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon">💳</div>
+        <div class="menu-label">결제 알림</div>
+        <div class="toggle-switch active" id="notifyPayment" data-key="payment" onclick="toggleSetting(this)"></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-icon">📢</div>
+        <div class="menu-label">학원 공지</div>
+        <div class="toggle-switch active" id="notifyNotice" data-key="notice" onclick="toggleSetting(this)"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">학원</div>
+      <div class="menu-item" id="academyInfo">
+        <div class="menu-icon">🏫</div>
+        <div class="menu-label">학원 정보</div>
+        <div class="menu-value" id="academyName">애플영어학원</div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item" onclick="contactAcademy()">
+        <div class="menu-icon">📞</div>
+        <div class="menu-label">학원 문의</div>
+        <div class="menu-arrow">›</div>
+      </div>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">로그아웃</button>
+
+    <div class="version">Flow Mate v1.0.0</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 비밀번호 변경 모달 -->
+  <div class="modal-overlay" id="passwordModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">비밀번호 변경</h2>
+        <button class="modal-close" onclick="hidePasswordModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">현재 비밀번호</label>
+          <input type="password" class="form-input" id="currentPassword" placeholder="현재 비밀번호">
+        </div>
+        <div class="form-group">
+          <label class="form-label">새 비밀번호</label>
+          <input type="password" class="form-input" id="newPassword" placeholder="8자 이상">
+          <p class="form-hint">영문, 숫자 조합 8자 이상</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">새 비밀번호 확인</label>
+          <input type="password" class="form-input" id="confirmPassword" placeholder="새 비밀번호 다시 입력">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="hidePasswordModal()">취소</button>
+        <button class="btn btn-primary" id="changePasswordBtn" onclick="changePassword()">변경하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 프로필 수정 모달 -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">프로필 수정</h2>
+        <button class="modal-close" onclick="hideProfileModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">이름</label>
+          <input type="text" class="form-input" id="editName" placeholder="이름">
+        </div>
+        <div class="form-group">
+          <label class="form-label">전화번호</label>
+          <input type="tel" class="form-input" id="editPhone" disabled style="background: var(--gray-100);">
+          <p class="form-hint">전화번호 변경은 학원에 문의해주세요</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="hideProfileModal()">취소</button>
+        <button class="btn btn-primary" id="saveProfileBtn" onclick="saveProfile()">저장</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let parentData = null;
+
+    // 사이드바 함수
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('active');
+      document.getElementById('sidebarOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+      parentData = savedUser;
+
+      if (savedUser.name) {
+        document.getElementById('profileName').textContent = savedUser.name;
+        document.getElementById('profileAvatar').textContent = savedUser.name.charAt(0);
+        document.getElementById('sidebarName').textContent = savedUser.name;
+        document.getElementById('sidebarAvatar').textContent = savedUser.name.charAt(0);
+      }
+      if (savedUser.phone) {
+        document.getElementById('profilePhone').textContent = formatPhone(savedUser.phone);
+      }
+      if (savedAcademy.name) {
+        document.getElementById('academyName').textContent = savedAcademy.name;
+      }
+
+      // 알림 설정 로드
+      loadNotificationSettings();
+    }
+
+    function formatPhone(phone) {
+      const clean = phone.replace(/[^0-9]/g, '');
+      if (clean.length === 11) {
+        return `${clean.slice(0,3)}-${clean.slice(3,7)}-${clean.slice(7)}`;
+      }
+      return phone;
+    }
+
+    // 알림 설정
+    function loadNotificationSettings() {
+      const settings = JSON.parse(localStorage.getItem('flowmate_notifications') || '{}');
+
+      if (settings.attendance === false) {
+        document.getElementById('notifyAttendance').classList.remove('active');
+      }
+      if (settings.payment === false) {
+        document.getElementById('notifyPayment').classList.remove('active');
+      }
+      if (settings.notice === false) {
+        document.getElementById('notifyNotice').classList.remove('active');
+      }
+    }
+
+    function toggleSetting(el) {
+      el.classList.toggle('active');
+
+      // 설정 저장
+      const key = el.dataset.key;
+      const isActive = el.classList.contains('active');
+      const settings = JSON.parse(localStorage.getItem('flowmate_notifications') || '{}');
+      settings[key] = isActive;
+      localStorage.setItem('flowmate_notifications', JSON.stringify(settings));
+
+      showToast(isActive ? '알림이 켜졌습니다' : '알림이 꺼졌습니다', 'success');
+    }
+
+    // 비밀번호 변경
+    function showPasswordModal() {
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+      document.getElementById('passwordModal').classList.add('active');
+    }
+
+    function hidePasswordModal() {
+      document.getElementById('passwordModal').classList.remove('active');
+    }
+
+    async function changePassword() {
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (!currentPassword) {
+        showToast('현재 비밀번호를 입력해주세요', 'error');
+        return;
+      }
+      if (!newPassword || newPassword.length < 8) {
+        showToast('새 비밀번호는 8자 이상이어야 합니다', 'error');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast('새 비밀번호가 일치하지 않습니다', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('changePasswordBtn');
+      btn.disabled = true;
+      btn.textContent = '변경 중...';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            action: 'change',
+            currentPassword,
+            newPassword,
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.ok) {
+          showToast('비밀번호가 변경되었습니다', 'success');
+          hidePasswordModal();
+        } else {
+          showToast(data.message || '비밀번호 변경 실패', 'error');
+        }
+      } catch (error) {
+        console.error('Change password error:', error);
+        showToast('오류가 발생했습니다', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '변경하기';
+      }
+    }
+
+    // 프로필 수정
+    function showProfileModal() {
+      document.getElementById('editName').value = parentData?.name || '';
+      document.getElementById('editPhone').value = formatPhone(parentData?.phone || '');
+      document.getElementById('profileModal').classList.add('active');
+    }
+
+    function hideProfileModal() {
+      document.getElementById('profileModal').classList.remove('active');
+    }
+
+    async function saveProfile() {
+      const name = document.getElementById('editName').value.trim();
+
+      if (!name) {
+        showToast('이름을 입력해주세요', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('saveProfileBtn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/parent/profile', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ name })
+        });
+
+        const data = await res.json();
+
+        if (data.ok) {
+          // 로컬 스토리지 업데이트
+          parentData.name = name;
+          localStorage.setItem('flowmate_user', JSON.stringify(parentData));
+
+          // UI 업데이트
+          document.getElementById('profileName').textContent = name;
+          document.getElementById('profileAvatar').textContent = name.charAt(0);
+          document.getElementById('sidebarName').textContent = name;
+          document.getElementById('sidebarAvatar').textContent = name.charAt(0);
+
+          showToast('프로필이 저장되었습니다', 'success');
+          hideProfileModal();
+        } else {
+          showToast(data.message || '저장 실패', 'error');
+        }
+      } catch (error) {
+        console.error('Save profile error:', error);
+        showToast('오류가 발생했습니다', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '저장';
+      }
+    }
+
+    function contactAcademy() {
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+      if (savedAcademy.phone) {
+        if (confirm(`${savedAcademy.phone}로 전화하시겠습니까?`)) {
+          window.location.href = `tel:${savedAcademy.phone}`;
+        }
+      } else {
+        showToast('학원 연락처가 등록되어 있지 않습니다', 'error');
+      }
+    }
+
+    async function logout() {
+      if (!confirm('로그아웃 하시겠습니까?')) return;
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>시간표 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #10b981;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .card-body { padding: 20px; }
+
+    /* Week View */
+    .week-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .day-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .day-label {
+      min-width: 40px;
+      padding: 10px 0;
+      text-align: center;
+      font-weight: 700;
+      color: var(--gray-700);
+    }
+
+    .day-label.today {
+      color: var(--primary);
+    }
+
+    .day-classes {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .class-item {
+      background: var(--gray-50);
+      border-radius: 10px;
+      padding: 12px 16px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .class-item.empty {
+      border-left-color: var(--gray-200);
+      color: var(--gray-400);
+      font-size: 0.9rem;
+    }
+
+    .class-name {
+      font-weight: 600;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+
+    .class-time {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+
+    .class-teacher {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      margin-top: 4px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--gray-500);
+      text-decoration: none;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 6px 16px;
+    }
+
+    .nav-item.active { color: var(--primary); }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading {
+      text-align: center;
+      color: var(--gray-400);
+      padding: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="/student/" class="back-btn" style="text-decoration: none;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </a>
+    <h1 class="header-title">수업 시간표</h1>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">주간 시간표</h2>
+      </div>
+      <div class="card-body">
+        <div class="week-grid" id="weekGrid">
+          <div class="loading">로딩 중...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="/student/" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <span>홈</span>
+    </a>
+    <a href="/student/homework.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <span>숙제</span>
+    </a>
+    <a href="/student/messages.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <span>메시지</span>
+    </a>
+    <a href="/student/attendance.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 11 12 14 22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </div>
+      <span>출결</span>
+    </a>
+    <a href="/student/settings.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </div>
+      <span>설정</span>
+    </a>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+
+      if (savedUser.type !== 'student') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      loadSchedule(savedUser.academyId, savedUser.classIds || []);
+    }
+
+    async function loadSchedule(academyId, classIds) {
+      const grid = document.getElementById('weekGrid');
+
+      if (!academyId || classIds.length === 0) {
+        grid.innerHTML = '<div class="loading">등록된 수업이 없습니다</div>';
+        return;
+      }
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/classes?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          grid.innerHTML = '<div class="loading">시간표를 불러올 수 없습니다</div>';
+          return;
+        }
+
+        const myClasses = data.classes.filter(c => classIds.includes(c.id));
+        renderWeekGrid(myClasses);
+      } catch (error) {
+        console.error('Load schedule error:', error);
+        grid.innerHTML = '<div class="loading">시간표를 불러올 수 없습니다</div>';
+      }
+    }
+
+    function renderWeekGrid(classes) {
+      const grid = document.getElementById('weekGrid');
+      const today = new Date().getDay();
+      const todayKo = today === 0 ? '일' : DAYS[today - 1];
+
+      // 요일별로 수업 그룹화
+      const scheduleByDay = {};
+      DAYS.forEach(day => scheduleByDay[day] = []);
+
+      classes.forEach(cls => {
+        if (cls.days) {
+          cls.days.forEach(day => {
+            if (scheduleByDay[day]) {
+              scheduleByDay[day].push(cls);
+            }
+          });
+        }
+      });
+
+      grid.innerHTML = DAYS.map(day => {
+        const dayClasses = scheduleByDay[day];
+        const isToday = day === todayKo;
+
+        return `
+          <div class="day-row">
+            <div class="day-label ${isToday ? 'today' : ''}">${day}</div>
+            <div class="day-classes">
+              ${dayClasses.length > 0
+                ? dayClasses.map(cls => `
+                    <div class="class-item">
+                      <div class="class-name">${cls.name}</div>
+                      <div class="class-time">${cls.startTime || '-'} ~ ${cls.endTime || '-'}</div>
+                      ${cls.teacherName ? `<div class="class-teacher">${cls.teacherName} 선생님</div>` : ''}
+                    </div>
+                  `).join('')
+                : '<div class="class-item empty">수업 없음</div>'
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>

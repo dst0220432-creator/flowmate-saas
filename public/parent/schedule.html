@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#667eea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-152x152.png">
+  <title>시간표 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #667eea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+      line-height: 1.6;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .student-selector {
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+      border: 1px solid var(--gray-200);
+      display: none;
+    }
+
+    .student-selector.show { display: block; }
+
+    .student-selector-label {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .student-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .student-tab {
+      padding: 10px 18px;
+      background: var(--gray-100);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .student-tab.active {
+      background: rgba(102, 126, 234, 0.1);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .current-student {
+      background: white;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      border: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .current-student-avatar {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .current-student-info { flex: 1; }
+
+    .current-student-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .current-student-meta {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .week-nav-btn {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      color: var(--gray-600);
+      font-family: inherit;
+    }
+
+    .week-nav-btn:hover { background: var(--gray-50); }
+
+    .week-label {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    .schedule-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .day-card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .day-name {
+      font-weight: 700;
+      color: var(--gray-900);
+      min-width: 40px;
+    }
+
+    .day-date {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-left: 8px;
+    }
+
+    .day-today {
+      margin-left: auto;
+      background: var(--primary);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    .day-classes {
+      padding: 0;
+    }
+
+    .class-item {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      gap: 14px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .class-item:last-child { border-bottom: none; }
+
+    .class-time {
+      min-width: 80px;
+    }
+
+    .class-time-start {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+
+    .class-time-end {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+    }
+
+    .class-info { flex: 1; }
+
+    .class-name {
+      font-weight: 600;
+      color: var(--gray-900);
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .class-teacher {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+    }
+
+    .class-academy {
+      font-size: 0.75rem;
+      color: var(--gray-400);
+    }
+
+    .day-empty {
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--gray-400);
+      font-size: 0.9rem;
+    }
+
+    /* All Schedule View */
+    .view-toggle {
+      display: flex;
+      background: var(--gray-100);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .view-btn {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .view-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .all-schedule { display: none; }
+    .all-schedule.active { display: block; }
+    .week-schedule { display: none; }
+    .week-schedule.active { display: block; }
+
+    .all-class-list {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+
+    .all-class-item {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      gap: 14px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .all-class-item:last-child { border-bottom: none; }
+
+    .all-class-days {
+      display: flex;
+      gap: 4px;
+    }
+
+    .all-class-day {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--gray-100);
+      color: var(--gray-500);
+    }
+
+    .all-class-day.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Side Menu */
+    .menu-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: white;
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100%;
+      background: white;
+      z-index: 300;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.active {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sidebar-avatar {
+      width: 50px;
+      height: 50px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .sidebar-user-info {
+      flex: 1;
+    }
+
+    .sidebar-user-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .sidebar-user-type {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 0;
+      overflow-y: auto;
+    }
+
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      color: var(--gray-700);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .sidebar-nav-item:hover {
+      background: var(--gray-50);
+    }
+
+    .sidebar-nav-item.active {
+      color: var(--primary);
+      background: rgba(102, 126, 234, 0.08);
+      border-right: 3px solid var(--primary);
+    }
+
+    .sidebar-nav-item svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .sidebar-footer-text {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      text-align: center;
+    }
+
+    /* Loading */
+    .loading-page {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray-500);
+    }
+
+    .empty-state-title {
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 16px; }
+      .class-item { padding: 14px 16px; }
+      .class-time { min-width: 70px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <header class="header">
+    <button class="menu-btn" onclick="openSidebar()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <h1 class="header-title">시간표</h1>
+  </header>
+
+  <!-- 사이드 메뉴 -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" id="sidebarAvatar">-</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sidebarName">로딩 중...</div>
+        <div class="sidebar-user-type">학부모</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <a href="/parent/" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>홈</span>
+      </a>
+      <a href="/parent/attendance.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 11 12 14 22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>출결 확인</span>
+      </a>
+      <a href="/parent/payments.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+        <span>결제 내역</span>
+      </a>
+      <a href="/parent/notices.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>공지사항</span>
+      </a>
+      <a href="/parent/settings.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>설정</span>
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">Flow Mate v1.0.0</div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Student Selector -->
+    <div class="student-selector" id="studentSelector">
+      <div class="student-selector-label">자녀 선택</div>
+      <div class="student-tabs" id="studentTabs"></div>
+    </div>
+
+    <!-- Current Student Info -->
+    <div class="current-student" id="currentStudent">
+      <div class="current-student-avatar" id="studentAvatar">-</div>
+      <div class="current-student-info">
+        <div class="current-student-name" id="studentName">로딩 중...</div>
+        <div class="current-student-meta" id="studentMeta">-</div>
+      </div>
+    </div>
+
+    <!-- View Toggle -->
+    <div class="view-toggle">
+      <button class="view-btn active" onclick="showView('week')">주간 보기</button>
+      <button class="view-btn" onclick="showView('all')">전체 수업</button>
+    </div>
+
+    <!-- Week View -->
+    <div class="week-schedule active" id="weekSchedule">
+      <div class="week-nav">
+        <button class="week-nav-btn" onclick="changeWeek(-1)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+        <span class="week-label" id="weekLabel">이번 주</span>
+        <button class="week-nav-btn" onclick="changeWeek(1)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="schedule-grid" id="scheduleGrid">
+        <div class="empty-state">
+          <div class="empty-state-title">로딩 중...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Classes View -->
+    <div class="all-schedule" id="allSchedule">
+      <div class="all-class-list" id="allClassList">
+        <div class="empty-state">
+          <div class="empty-state-title">등록된 수업이 없습니다</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let currentStudentId = null;
+    let students = [];
+    let scheduleData = null;
+    let currentWeekOffset = 0;
+
+    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+    const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('active');
+      document.getElementById('sidebarOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    async function checkAuth() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+
+      if (!['parent', 'student'].includes(savedUser.type)) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // 사이드바 사용자 정보 설정
+      if (savedUser.name) {
+        document.getElementById('sidebarName').textContent = savedUser.name;
+        document.getElementById('sidebarAvatar').textContent = savedUser.name.charAt(0);
+      }
+
+      document.getElementById('loadingPage').style.display = 'none';
+      loadScheduleData();
+    }
+
+    async function loadScheduleData() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/parent/schedule', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.students && data.students.length > 0) {
+          students = data.students;
+          scheduleData = data;
+
+          if (students.length > 1) {
+            document.getElementById('studentSelector').classList.add('show');
+            renderStudentTabs();
+          }
+
+          selectStudent(students[0]);
+        } else {
+          students = [];
+          document.getElementById('studentName').textContent = '등록된 자녀 없음';
+          document.getElementById('studentMeta').textContent = '학원에 문의해주세요';
+          renderEmptySchedule();
+        }
+      } catch (error) {
+        console.error('Load schedule error:', error);
+        renderEmptySchedule();
+      }
+    }
+
+    function renderStudentTabs() {
+      const tabs = document.getElementById('studentTabs');
+      tabs.innerHTML = students.map((s, i) => `
+        <button class="student-tab ${i === 0 ? 'active' : ''}" onclick="selectStudent(students[${i}], this)">
+          ${s.studentName}
+        </button>
+      `).join('');
+    }
+
+    function selectStudent(student, btn) {
+      currentStudentId = student.studentId;
+      document.getElementById('studentName').textContent = student.studentName;
+      document.getElementById('studentAvatar').textContent = student.studentName.charAt(0);
+      document.getElementById('studentMeta').textContent = `${student.academyName} | ${student.grade || '-'}`;
+
+      if (btn) {
+        document.querySelectorAll('.student-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+      }
+
+      renderWeekSchedule();
+      renderAllClasses(student);
+    }
+
+    function showView(view) {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`.view-btn:${view === 'week' ? 'first-child' : 'last-child'}`).classList.add('active');
+
+      document.getElementById('weekSchedule').classList.toggle('active', view === 'week');
+      document.getElementById('allSchedule').classList.toggle('active', view === 'all');
+    }
+
+    function changeWeek(delta) {
+      currentWeekOffset += delta;
+      renderWeekSchedule();
+    }
+
+    function getWeekDates(offset = 0) {
+      const today = new Date();
+      const dayOfWeek = today.getDay();
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - dayOfWeek + 1 + (offset * 7));
+
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(monday);
+        date.setDate(monday.getDate() + i);
+        dates.push(date);
+      }
+      return dates;
+    }
+
+    function renderWeekSchedule() {
+      if (!scheduleData) return;
+
+      const dates = getWeekDates(currentWeekOffset);
+      const weekStart = dates[0];
+      const weekEnd = dates[6];
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Update week label
+      const startMonth = weekStart.getMonth() + 1;
+      const startDate = weekStart.getDate();
+      const endMonth = weekEnd.getMonth() + 1;
+      const endDate = weekEnd.getDate();
+
+      if (currentWeekOffset === 0) {
+        document.getElementById('weekLabel').textContent = '이번 주';
+      } else {
+        document.getElementById('weekLabel').textContent = `${startMonth}/${startDate} - ${endMonth}/${endDate}`;
+      }
+
+      const grid = document.getElementById('scheduleGrid');
+
+      // Get current student's weekly schedule
+      const weeklySchedule = scheduleData.weeklySchedule || {};
+
+      // Render days (Monday to Sunday)
+      const dayOrder = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+      const dayNamesFull = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
+
+      let html = '';
+      dayOrder.forEach((dayKey, index) => {
+        const date = dates[index === 6 ? 0 : index + 1]; // Adjust for Sunday
+        const dayDate = `${date.getMonth() + 1}/${date.getDate()}`;
+        const isToday = date.getTime() === today.getTime();
+
+        // Filter classes for current student
+        let dayClasses = (weeklySchedule[dayKey] || []).filter(c => c.studentId === currentStudentId);
+
+        html += `
+          <div class="day-card">
+            <div class="day-header">
+              <span class="day-name">${dayNamesFull[index]}</span>
+              <span class="day-date">${dayDate}</span>
+              ${isToday ? '<span class="day-today">오늘</span>' : ''}
+            </div>
+            <div class="day-classes">
+              ${dayClasses.length > 0 ? dayClasses.map(cls => `
+                <div class="class-item">
+                  <div class="class-time">
+                    <div class="class-time-start">${cls.startTime || '-'}</div>
+                    <div class="class-time-end">~${cls.endTime || ''}</div>
+                  </div>
+                  <div class="class-info">
+                    <div class="class-name">${cls.className}</div>
+                    <div class="class-teacher">${cls.teacherName || '담당 미지정'}</div>
+                    <div class="class-academy">${cls.academyName}</div>
+                  </div>
+                </div>
+              `).join('') : '<div class="day-empty">수업 없음</div>'}
+            </div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function renderAllClasses(student) {
+      const list = document.getElementById('allClassList');
+
+      if (!student.classes || student.classes.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-title">등록된 수업이 없습니다</div>
+            <p>학원에 문의해주세요</p>
+          </div>
+        `;
+        return;
+      }
+
+      const allDays = ['월', '화', '수', '목', '금', '토', '일'];
+
+      list.innerHTML = student.classes.map(cls => {
+        const classDays = cls.days || [];
+        return `
+          <div class="all-class-item">
+            <div class="class-info" style="flex: 1;">
+              <div class="class-name">${cls.className}</div>
+              <div class="class-teacher">${cls.teacherName || '담당 미지정'}</div>
+              <div class="class-time-start" style="margin-top: 4px;">${cls.startTime || '-'} ~ ${cls.endTime || '-'}</div>
+            </div>
+            <div class="all-class-days">
+              ${allDays.map(d => `
+                <span class="all-class-day ${classDays.includes(d) ? 'active' : ''}">${d}</span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEmptySchedule() {
+      document.getElementById('scheduleGrid').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-title">시간표 정보가 없습니다</div>
+          <p>등록된 수업이 없습니다</p>
+        </div>
+      `;
+      document.getElementById('allClassList').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-title">등록된 수업이 없습니다</div>
+        </div>
+      `;
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>

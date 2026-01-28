@@ -1,0 +1,208 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================
+    // 헬퍼 함수
+    // ============================================
+
+    // 인증된 사용자
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // 슈퍼관리자 확인
+    function isSuperAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/superadmins/$(request.auth.token.email));
+    }
+
+    // 사용자 문서 가져오기
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // 학원 스태프 확인
+    function isAcademyStaff(academyId) {
+      return isAuthenticated() && (
+        isSuperAdmin() ||
+        getUserData().academyId == academyId ||
+        exists(/databases/$(database)/documents/academies/$(academyId)/staff/$(getUserData().teacherId))
+      );
+    }
+
+    // 학원 관리자 확인
+    function isAcademyAdmin(academyId) {
+      return isAuthenticated() && (
+        isSuperAdmin() ||
+        (getUserData().type == 'academy_admin' && getUserData().academyId == academyId)
+      );
+    }
+
+    // 학부모 본인 확인
+    function isParentOwner(parentId) {
+      return isAuthenticated() && getUserData().parentId == parentId;
+    }
+
+    // 학생 본인 또는 학부모 확인
+    function isStudentOrParent(studentId) {
+      return isAuthenticated() && (
+        getUserData().studentId == studentId ||
+        getUserData().parentId == get(/databases/$(database)/documents/students/$(studentId)).data.parentId
+      );
+    }
+
+    // ============================================
+    // 전역 컬렉션
+    // ============================================
+
+    // 슈퍼관리자
+    match /superadmins/{email} {
+      allow read: if isSuperAdmin();
+      allow write: if false; // 콘솔에서만 관리
+    }
+
+    // 사용자 (인증용)
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == userId || isSuperAdmin()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        request.auth.uid == userId ||
+        isSuperAdmin()
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // 인증 매핑 (Admin SDK에서만 write)
+    match /auth_mappings/{mappingId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Admin SDK (서버)에서만 접근
+    }
+
+    // SMS 인증 (서버 Admin SDK에서만 접근)
+    match /sms_verifications/{verifyId} {
+      allow read, write: if false; // 클라이언트 접근 차단
+    }
+
+    // 학부모 (플랫폼 전역)
+    match /parents/{parentId} {
+      allow read: if isAuthenticated() && (
+        isParentOwner(parentId) || isSuperAdmin()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        isParentOwner(parentId) || isSuperAdmin()
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // 학생 (플랫폼 전역)
+    match /students/{studentId} {
+      allow read: if isAuthenticated() && (
+        isStudentOrParent(studentId) || isSuperAdmin()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        isStudentOrParent(studentId) || isSuperAdmin()
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // ============================================
+    // 학원 컬렉션
+    // ============================================
+
+    match /academies/{academyId} {
+      // 기본 정보 조회 (인증된 사용자만, API는 Admin SDK 사용)
+      allow get: if isAuthenticated();
+      // 목록 조회 (슈퍼관리자만)
+      allow list: if isSuperAdmin();
+      // 생성/수정 (슈퍼관리자 또는 학원 관리자)
+      allow create: if isSuperAdmin();
+      allow update: if isAcademyAdmin(academyId);
+      allow delete: if isSuperAdmin();
+
+      // 스태프
+      match /staff/{staffId} {
+        allow read: if isAcademyStaff(academyId);
+        allow write: if isAcademyAdmin(academyId);
+      }
+
+      // 반
+      match /classes/{classId} {
+        allow read: if isAcademyStaff(academyId);
+        allow write: if isAcademyAdmin(academyId);
+      }
+
+      // 등록 (enrollment)
+      match /enrollments/{enrollmentId} {
+        allow read: if isAcademyStaff(academyId) ||
+          (isAuthenticated() && resource.data.parentId == getUserData().parentId);
+        allow write: if isAcademyAdmin(academyId);
+      }
+
+      // 출결
+      match /attendance/{document=**} {
+        allow read: if isAcademyStaff(academyId);
+        allow write: if isAcademyStaff(academyId);
+      }
+
+      // 수강료
+      match /tuition/{document=**} {
+        allow read: if isAcademyStaff(academyId);
+        allow write: if isAcademyAdmin(academyId);
+      }
+
+      // 결제
+      match /payments/{paymentId} {
+        allow read: if isAcademyStaff(academyId) ||
+          (isAuthenticated() && resource.data.parentId == getUserData().parentId);
+        allow create: if isAuthenticated();
+        allow update: if isAcademyAdmin(academyId);
+      }
+
+      // 청구서
+      match /invoices/{invoiceId} {
+        allow read: if isAcademyStaff(academyId) ||
+          (isAuthenticated() && resource.data.parentId == getUserData().parentId);
+        allow write: if isAcademyAdmin(academyId);
+      }
+
+      // 카운터
+      match /counters/{counterId} {
+        allow read, write: if isAcademyAdmin(academyId);
+      }
+
+      // 보강 관리
+      match /makeups/{makeupId} {
+        allow read: if isAcademyStaff(academyId);
+        allow write: if isAcademyStaff(academyId);
+      }
+
+      // 레벨테스트
+      match /leveltests/{testId} {
+        allow read: if isAcademyStaff(academyId);
+        allow write: if isAcademyStaff(academyId);
+      }
+
+      // 수강료 카탈로그
+      match /tuition_catalog/{itemId} {
+        allow read: if isAcademyStaff(academyId);
+        allow write: if isAcademyAdmin(academyId);
+      }
+
+      // 할인 규칙
+      match /tuition_discounts/{discountId} {
+        allow read: if isAcademyStaff(academyId);
+        allow write: if isAcademyAdmin(academyId);
+      }
+    }
+
+    // 인증 코드 저장소 (서버에서만 사용)
+    match /verification_codes/{codeId} {
+      allow read, write: if false; // 서버 API에서만 접근
+    }
+  }
+}

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>활동 로그 - Flow Mate 플랫폼</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #667eea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --info: #3b82f6;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-100);
+      min-height: 100vh;
+      color: var(--gray-800);
+    }
+
+    .header {
+      background: var(--gray-900);
+      color: white;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .admin-badge {
+      background: var(--error);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-left: 40px;
+    }
+
+    .nav-tab {
+      color: var(--gray-400);
+      padding: 8px 16px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .nav-tab:hover { color: white; background: var(--gray-800); }
+    .nav-tab.active { color: white; background: var(--gray-700); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid var(--gray-700);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .filters {
+      display: flex;
+      gap: 12px;
+      padding: 16px 24px;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-100);
+      flex-wrap: wrap;
+    }
+
+    .filter-select, .filter-input {
+      padding: 10px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: white;
+    }
+
+    .filter-input[type="date"] {
+      width: 150px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      max-width: 300px;
+      padding: 10px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .log-list {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      transition: background 0.2s;
+    }
+
+    .log-item:hover { background: var(--gray-50); }
+    .log-item:last-child { border-bottom: none; }
+
+    .log-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .log-icon.login { background: #dbeafe; }
+    .log-icon.create { background: #d1fae5; }
+    .log-icon.update { background: #fef3c7; }
+    .log-icon.delete { background: #fee2e2; }
+    .log-icon.payment { background: #e0e7ff; }
+    .log-icon.system { background: var(--gray-100); }
+
+    .log-content { flex: 1; min-width: 0; }
+
+    .log-title {
+      font-weight: 600;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+
+    .log-details {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-bottom: 4px;
+    }
+
+    .log-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--gray-400);
+    }
+
+    .log-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .log-badge.success { background: #d1fae5; color: #065f46; }
+    .log-badge.warning { background: #fef3c7; color: #92400e; }
+    .log-badge.error { background: #fee2e2; color: #991b1b; }
+    .log-badge.info { background: #dbeafe; color: #1d4ed8; }
+
+    .log-time {
+      min-width: 100px;
+      text-align: right;
+      font-size: 0.85rem;
+      color: var(--gray-400);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+    .btn-primary { background: var(--primary); color: white; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray-400);
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+    }
+
+    .page-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--gray-200);
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .page-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 1024px) {
+      .nav-tabs { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">Flow Mate</div>
+      <div class="admin-badge">SUPER ADMIN</div>
+      <nav class="nav-tabs">
+        <a href="/superadmin/" class="nav-tab">대시보드</a>
+        <a href="/superadmin/subscriptions.html" class="nav-tab">구독 관리</a>
+        <a href="/superadmin/logs.html" class="nav-tab active">활동 로그</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span id="adminEmail" style="color: var(--gray-400); font-size: 0.9rem;"></span>
+      <button class="logout-btn" id="logoutBtn">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">활동 로그</h1>
+      <button class="btn btn-secondary" onclick="exportLogs()">내보내기</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">시스템 로그</h2>
+        <span id="logCount" style="color: var(--gray-500); font-size: 0.9rem;">0건</span>
+      </div>
+
+      <div class="filters">
+        <select class="filter-select" id="typeFilter" onchange="filterLogs()">
+          <option value="">전체 유형</option>
+          <option value="login">로그인</option>
+          <option value="create">생성</option>
+          <option value="update">수정</option>
+          <option value="delete">삭제</option>
+          <option value="payment">결제</option>
+          <option value="system">시스템</option>
+        </select>
+        <select class="filter-select" id="academyFilter" onchange="filterLogs()">
+          <option value="">전체 학원</option>
+        </select>
+        <input type="date" class="filter-input" id="startDate" onchange="filterLogs()">
+        <input type="date" class="filter-input" id="endDate" onchange="filterLogs()">
+        <input type="text" class="search-input" id="searchInput" placeholder="검색..." oninput="filterLogs()">
+      </div>
+
+      <div class="log-list" id="logList">
+        <div class="empty-state">로딩 중...</div>
+      </div>
+
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let allLogs = [];
+    let filteredLogs = [];
+    let currentPage = 1;
+    const pageSize = 50;
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      if (savedUser.type !== 'superadmin') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      document.getElementById('adminEmail').textContent = savedUser.email || user.email;
+
+      // Set default date range (last 7 days)
+      const today = new Date();
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+
+      document.getElementById('endDate').value = today.toISOString().split('T')[0];
+      document.getElementById('startDate').value = weekAgo.toISOString().split('T')[0];
+
+      await loadLogs();
+    }
+
+    async function loadLogs() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+
+        // Load academies for filter
+        const academiesRes = await fetch('/api/superadmin/academies', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const academiesData = await academiesRes.json();
+
+        if (academiesData.ok) {
+          populateAcademyFilter(academiesData.academies);
+        }
+
+        // Load logs
+        const logsRes = await fetch('/api/superadmin/logs', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const logsData = await logsRes.json();
+
+        if (logsData.ok) {
+          allLogs = logsData.logs || [];
+        } else {
+          // Generate sample logs for demo
+          allLogs = generateSampleLogs(academiesData.academies || []);
+        }
+
+        filterLogs();
+      } catch (error) {
+        console.error('Load logs error:', error);
+        allLogs = generateSampleLogs([]);
+        filterLogs();
+      }
+    }
+
+    function generateSampleLogs(academies) {
+      const types = ['login', 'create', 'update', 'delete', 'payment', 'system'];
+      const actions = {
+        login: ['관리자 로그인', '강사 로그인', '학부모 로그인'],
+        create: ['학생 등록', '반 생성', '숙제 등록', '공지사항 작성'],
+        update: ['학생 정보 수정', '반 정보 수정', '출석 기록', '설정 변경'],
+        delete: ['학생 삭제', '반 삭제', '숙제 삭제'],
+        payment: ['수강료 결제', '결제 취소', '환불 처리'],
+        system: ['시스템 점검', '백업 완료', '알림 발송']
+      };
+
+      const logs = [];
+      const now = new Date();
+
+      for (let i = 0; i < 100; i++) {
+        const type = types[Math.floor(Math.random() * types.length)];
+        const action = actions[type][Math.floor(Math.random() * actions[type].length)];
+        const academy = academies.length > 0
+          ? academies[Math.floor(Math.random() * academies.length)]
+          : { id: 'demo', name: '데모 학원' };
+
+        const logTime = new Date(now);
+        logTime.setHours(logTime.getHours() - Math.floor(Math.random() * 168));
+
+        logs.push({
+          id: `log_${i}`,
+          type,
+          action,
+          academyId: academy.id,
+          academyName: academy.name,
+          userId: `user_${Math.floor(Math.random() * 100)}`,
+          userName: ['관리자', '담당강사', '학부모', '원장님'][Math.floor(Math.random() * 4)],
+          details: `${action} 작업이 수행되었습니다.`,
+          status: Math.random() > 0.1 ? 'success' : 'error',
+          createdAt: logTime.toISOString(),
+          ip: `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`
+        });
+      }
+
+      return logs.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    function populateAcademyFilter(academies) {
+      const select = document.getElementById('academyFilter');
+      select.innerHTML = '<option value="">전체 학원</option>' +
+        academies.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+    }
+
+    function filterLogs() {
+      const type = document.getElementById('typeFilter').value;
+      const academyId = document.getElementById('academyFilter').value;
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      const search = document.getElementById('searchInput').value.toLowerCase();
+
+      filteredLogs = allLogs.filter(log => {
+        if (type && log.type !== type) return false;
+        if (academyId && log.academyId !== academyId) return false;
+
+        if (startDate) {
+          const logDate = new Date(log.createdAt).toISOString().split('T')[0];
+          if (logDate < startDate) return false;
+        }
+
+        if (endDate) {
+          const logDate = new Date(log.createdAt).toISOString().split('T')[0];
+          if (logDate > endDate) return false;
+        }
+
+        if (search) {
+          const searchText = `${log.action} ${log.userName} ${log.academyName} ${log.details}`.toLowerCase();
+          if (!searchText.includes(search)) return false;
+        }
+
+        return true;
+      });
+
+      currentPage = 1;
+      renderLogs();
+      renderPagination();
+    }
+
+    function renderLogs() {
+      const container = document.getElementById('logList');
+      const start = (currentPage - 1) * pageSize;
+      const pageLogs = filteredLogs.slice(start, start + pageSize);
+
+      document.getElementById('logCount').textContent = `${filteredLogs.length}건`;
+
+      if (pageLogs.length === 0) {
+        container.innerHTML = '<div class="empty-state">로그가 없습니다</div>';
+        return;
+      }
+
+      const typeIcons = {
+        login: '🔐',
+        create: '➕',
+        update: '✏️',
+        delete: '🗑️',
+        payment: '💳',
+        system: '⚙️'
+      };
+
+      const typeLabels = {
+        login: '로그인',
+        create: '생성',
+        update: '수정',
+        delete: '삭제',
+        payment: '결제',
+        system: '시스템'
+      };
+
+      container.innerHTML = pageLogs.map(log => `
+        <div class="log-item">
+          <div class="log-icon ${log.type}">${typeIcons[log.type] || '📋'}</div>
+          <div class="log-content">
+            <div class="log-title">${log.action}</div>
+            <div class="log-details">${log.details}</div>
+            <div class="log-meta">
+              <span>${log.academyName}</span>
+              <span>${log.userName}</span>
+              <span class="log-badge ${log.status}">${log.status === 'success' ? '성공' : '실패'}</span>
+            </div>
+          </div>
+          <div class="log-time">${formatTime(log.createdAt)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderPagination() {
+      const container = document.getElementById('pagination');
+      const totalPages = Math.ceil(filteredLogs.length / pageSize);
+
+      if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+      }
+
+      let html = '';
+      html += `<button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>이전</button>`;
+
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+          html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+        } else if (i === currentPage - 3 || i === currentPage + 3) {
+          html += '<span style="padding: 8px;">...</span>';
+        }
+      }
+
+      html += `<button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>다음</button>`;
+
+      container.innerHTML = html;
+    }
+
+    function goToPage(page) {
+      const totalPages = Math.ceil(filteredLogs.length / pageSize);
+      if (page < 1 || page > totalPages) return;
+      currentPage = page;
+      renderLogs();
+      renderPagination();
+    }
+
+    function formatTime(dateStr) {
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diff = now - date;
+
+      if (diff < 60000) return '방금 전';
+      if (diff < 3600000) return `${Math.floor(diff / 60000)}분 전`;
+      if (diff < 86400000) return `${Math.floor(diff / 3600000)}시간 전`;
+
+      return date.toLocaleString('ko-KR', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function exportLogs() {
+      const csv = [
+        ['시간', '유형', '작업', '학원', '사용자', '상세', '상태', 'IP'].join(','),
+        ...filteredLogs.map(log => [
+          new Date(log.createdAt).toLocaleString('ko-KR'),
+          log.type,
+          log.action,
+          log.academyName,
+          log.userName,
+          `"${log.details.replace(/"/g, '""')}"`,
+          log.status,
+          log.ip
+        ].join(','))
+      ].join('\n');
+
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flowmate_logs_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

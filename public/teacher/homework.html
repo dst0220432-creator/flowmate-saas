@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>숙제 관리 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .homework-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--gray-200);
+      padding: 20px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .homework-card:hover {
+      border-color: var(--primary);
+    }
+    .homework-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .homework-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .due-date {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+    .due-date.overdue { color: #ef4444; font-weight: 600; }
+    .homework-stats {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .stat-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .stat-badge.submitted { background: #dbeafe; color: #1d4ed8; }
+    .stat-badge.graded { background: #d1fae5; color: #065f46; }
+    .stat-badge.pending { background: #fef3c7; color: #92400e; }
+    .class-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .class-chip {
+      padding: 6px 12px;
+      background: var(--gray-100);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: var(--gray-700);
+    }
+    .submission-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--gray-50);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .submission-item:hover { background: var(--gray-100); }
+    .submission-avatar {
+      width: 44px;
+      height: 44px;
+      background: var(--primary);
+      color: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    .submission-info { flex: 1; }
+    .submission-name { font-weight: 600; color: var(--gray-900); }
+    .submission-time { font-size: 0.85rem; color: var(--gray-500); }
+    .submission-status {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .submission-status.graded { background: #d1fae5; color: #065f46; }
+    .submission-status.submitted { background: #fef3c7; color: #92400e; }
+    .file-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--gray-100);
+      border-radius: 8px;
+    }
+    .file-item img {
+      max-width: 60px;
+      max-height: 60px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">Flow Mate</div>
+        <div class="academy-name" id="academyName">학원명</div>
+      </div>
+      <div class="sidebar-menu">
+        <a href="/teacher/" class="menu-item">
+          <span class="menu-icon">🏠</span>
+          <span>대시보드</span>
+        </a>
+        <a href="/teacher/classes.html" class="menu-item">
+          <span class="menu-icon">📚</span>
+          <span>내 수업</span>
+        </a>
+        <a href="/teacher/students.html" class="menu-item">
+          <span class="menu-icon">👨‍🎓</span>
+          <span>학생 관리</span>
+        </a>
+        <a href="/teacher/attendance.html" class="menu-item">
+          <span class="menu-icon">✅</span>
+          <span>출석 체크</span>
+        </a>
+        <a href="/teacher/homework.html" class="menu-item active">
+          <span class="menu-icon">📝</span>
+          <span>숙제 관리</span>
+        </a>
+        <a href="/teacher/messages.html" class="menu-item">
+          <span class="menu-icon">💬</span>
+          <span>메시지</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">숙제 관리</h1>
+          <p class="page-desc">숙제 등록 및 채점</p>
+        </div>
+        <button class="btn btn-primary" onclick="openCreateModal()">+ 숙제 등록</button>
+      </div>
+
+      <div class="tabs" style="margin-bottom: 20px;">
+        <button class="tab active" onclick="switchTab('list', this)">숙제 목록</button>
+        <button class="tab" onclick="switchTab('grading', this)">채점하기</button>
+      </div>
+
+      <div id="listTab">
+        <div id="homeworkList">
+          <div class="empty-state">로딩 중...</div>
+        </div>
+      </div>
+
+      <div id="gradingTab" style="display: none;">
+        <div class="form-group" style="margin-bottom: 20px;">
+          <select class="form-input" id="homeworkSelect" onchange="loadSubmissions()">
+            <option value="">숙제를 선택하세요</option>
+          </select>
+        </div>
+        <div id="submissionsList">
+          <div class="empty-state">숙제를 선택하면 제출 현황이 표시됩니다</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create Modal -->
+  <div class="modal-overlay" id="createModal">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">숙제 등록</h3>
+        <button class="modal-close" onclick="closeModal('createModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">제목 *</label>
+          <input type="text" class="form-input" id="hwTitle" placeholder="숙제 제목">
+        </div>
+        <div class="form-group">
+          <label class="form-label">설명</label>
+          <textarea class="form-input" id="hwDescription" rows="4" placeholder="숙제 내용을 상세히 입력하세요"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">대상 반 *</label>
+            <select class="form-input" id="hwClassIds" multiple style="height: 100px;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">마감일 *</label>
+            <input type="datetime-local" class="form-input" id="hwDueDate">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">첨부파일</label>
+          <input type="file" id="hwFiles" multiple accept="image/*,.pdf" onchange="handleFileSelect(event)">
+          <div id="filePreview" class="file-preview"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('createModal')">취소</button>
+        <button class="btn btn-primary" id="saveBtn" onclick="saveHomework()">등록</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grading Modal -->
+  <div class="modal-overlay" id="gradingModal">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">채점</h3>
+        <button class="modal-close" onclick="closeModal('gradingModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="gradingContent"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('gradingModal')">닫기</button>
+        <button class="btn btn-primary" onclick="submitGrade()">채점 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academyId = null;
+    let teacherId = null;
+    let myClasses = [];
+    let homeworkList = [];
+    let selectedFiles = [];
+    let currentSubmission = null;
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) { window.location.href = '/login.html'; return; }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+
+      if (savedUser.type !== 'teacher') { window.location.href = '/login.html'; return; }
+
+      academyId = savedUser.academyId;
+      teacherId = savedUser.staffId || savedUser.id;
+      document.getElementById('academyName').textContent = savedAcademy.name || '학원';
+      document.getElementById('loadingPage').style.display = 'none';
+
+      await loadClasses();
+      await loadHomework();
+    }
+
+    async function loadClasses() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/classes?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          myClasses = data.classes.filter(c => c.teacherId === teacherId);
+          document.getElementById('hwClassIds').innerHTML = myClasses.map(c =>
+            `<option value="${c.id}">${c.name}</option>`
+          ).join('');
+        }
+      } catch (error) { console.error('Load classes error:', error); }
+    }
+
+    async function loadHomework() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/homework?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          homeworkList = (data.homework || []).filter(hw =>
+            hw.classIds?.some(cid => myClasses.some(mc => mc.id === cid))
+          );
+          renderHomeworkList();
+          renderHomeworkSelect();
+        }
+      } catch (error) { console.error('Load homework error:', error); }
+    }
+
+    function renderHomeworkList() {
+      const container = document.getElementById('homeworkList');
+      if (homeworkList.length === 0) {
+        container.innerHTML = '<div class="empty-state">등록된 숙제가 없습니다</div>';
+        return;
+      }
+
+      container.innerHTML = homeworkList.map(hw => {
+        const dueDate = new Date(hw.dueDate);
+        const isOverdue = dueDate < new Date();
+        const dueDateStr = dueDate.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+        const pending = (hw.submissionCount || 0) - (hw.gradedCount || 0);
+
+        return `
+          <div class="homework-card">
+            <div class="homework-header">
+              <div class="homework-title">${hw.title}</div>
+              <div class="due-date ${isOverdue ? 'overdue' : ''}">${isOverdue ? '마감됨' : '마감'}: ${dueDateStr}</div>
+            </div>
+            <div class="class-chips">
+              ${(hw.classIds || []).map(id => {
+                const cls = myClasses.find(c => c.id === id);
+                return cls ? `<span class="class-chip">${cls.name}</span>` : '';
+              }).join('')}
+            </div>
+            <div class="homework-stats">
+              <span class="stat-badge submitted">제출 ${hw.submissionCount || 0}</span>
+              <span class="stat-badge graded">채점 ${hw.gradedCount || 0}</span>
+              ${pending > 0 ? `<span class="stat-badge pending">미채점 ${pending}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHomeworkSelect() {
+      document.getElementById('homeworkSelect').innerHTML =
+        '<option value="">숙제를 선택하세요</option>' +
+        homeworkList.map(hw => `<option value="${hw.id}">${hw.title}</option>`).join('');
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('listTab').style.display = tab === 'list' ? 'block' : 'none';
+      document.getElementById('gradingTab').style.display = tab === 'grading' ? 'block' : 'none';
+    }
+
+    function openCreateModal() {
+      document.getElementById('hwTitle').value = '';
+      document.getElementById('hwDescription').value = '';
+      document.getElementById('hwDueDate').value = '';
+      selectedFiles = [];
+      document.getElementById('filePreview').innerHTML = '';
+      document.getElementById('createModal').classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function handleFileSelect(event) {
+      const files = Array.from(event.target.files);
+      files.forEach(file => {
+        if (file.size > 5 * 1024 * 1024) { alert(`${file.name} 5MB 초과`); return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          selectedFiles.push({ name: file.name, type: file.type, data: e.target.result });
+          renderFilePreview();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderFilePreview() {
+      document.getElementById('filePreview').innerHTML = selectedFiles.map((f, i) => `
+        <div class="file-item">
+          ${f.type?.startsWith('image/') ? `<img src="${f.data}">` : '📄'}
+          <span>${f.name}</span>
+          <button onclick="selectedFiles.splice(${i}, 1); renderFilePreview();" style="background:none;border:none;cursor:pointer;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveHomework() {
+      const title = document.getElementById('hwTitle').value.trim();
+      const description = document.getElementById('hwDescription').value.trim();
+      const dueDate = document.getElementById('hwDueDate').value;
+      const classIds = Array.from(document.getElementById('hwClassIds').selectedOptions).map(o => o.value);
+
+      if (!title || !dueDate || classIds.length === 0) {
+        alert('제목, 마감일, 대상 반을 입력해주세요');
+        return;
+      }
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+
+        // Upload files
+        const attachments = [];
+        for (const file of selectedFiles) {
+          const uploadRes = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ file: file.data, fileName: file.name, mimeType: file.type, academyId, purpose: 'homework' })
+          });
+          const uploadData = await uploadRes.json();
+          if (uploadData.ok) attachments.push({ name: file.name, url: uploadData.file.url, type: file.type });
+        }
+
+        const res = await fetch(`/api/academy/homework?academyId=${academyId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ title, description, dueDate: new Date(dueDate).toISOString(), classIds, attachments })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          closeModal('createModal');
+          await loadHomework();
+        } else {
+          alert(data.message || '저장 실패');
+        }
+      } catch (error) {
+        console.error('Save error:', error);
+        alert('저장 중 오류');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '등록';
+      }
+    }
+
+    async function loadSubmissions() {
+      const homeworkId = document.getElementById('homeworkSelect').value;
+      const container = document.getElementById('submissionsList');
+      if (!homeworkId) {
+        container.innerHTML = '<div class="empty-state">숙제를 선택하면 제출 현황이 표시됩니다</div>';
+        return;
+      }
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/homework-submissions?academyId=${academyId}&homeworkId=${homeworkId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.submissions) {
+          if (data.submissions.length === 0) {
+            container.innerHTML = '<div class="empty-state">제출된 숙제가 없습니다</div>';
+            return;
+          }
+
+          container.innerHTML = data.submissions.map(sub => `
+            <div class="submission-item" onclick="openGradingModal('${homeworkId}', '${sub.id}')">
+              <div class="submission-avatar">${(sub.studentName || '?').charAt(0)}</div>
+              <div class="submission-info">
+                <div class="submission-name">${sub.studentName}</div>
+                <div class="submission-time">${new Date(sub.submittedAt).toLocaleString('ko-KR')}</div>
+              </div>
+              <span class="submission-status ${sub.status}">${sub.status === 'graded' ? `${sub.score}점` : '미채점'}</span>
+            </div>
+          `).join('');
+        }
+      } catch (error) { console.error('Load submissions error:', error); }
+    }
+
+    async function openGradingModal(homeworkId, submissionId) {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/homework-submissions?academyId=${academyId}&homeworkId=${homeworkId}&submissionId=${submissionId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.submission) {
+          currentSubmission = { ...data.submission, homeworkId };
+          const sub = data.submission;
+
+          let attachmentsHtml = '';
+          if (sub.attachments?.length > 0) {
+            attachmentsHtml = `<div class="file-preview" style="margin: 16px 0;">
+              ${sub.attachments.map(a => a.type?.startsWith('image/')
+                ? `<a href="${a.url}" target="_blank"><img src="${a.url}" style="max-width:100px;border-radius:8px;"></a>`
+                : `<a href="${a.url}" target="_blank" class="file-item">📄 ${a.name}</a>`
+              ).join('')}
+            </div>`;
+          }
+
+          document.getElementById('gradingContent').innerHTML = `
+            <div style="margin-bottom: 16px;">
+              <strong>${sub.studentName}</strong>
+              <span style="color: var(--gray-500); margin-left: 8px;">${new Date(sub.submittedAt).toLocaleString('ko-KR')}</span>
+            </div>
+            <div style="background: var(--gray-50); padding: 16px; border-radius: 10px; white-space: pre-wrap; margin-bottom: 16px;">
+              ${sub.content || '(내용 없음)'}
+            </div>
+            ${attachmentsHtml}
+            <div class="form-group">
+              <label class="form-label">점수 (0-100)</label>
+              <input type="number" class="form-input" id="gradeScore" value="${sub.score || ''}" min="0" max="100" style="width: 120px;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">피드백</label>
+              <textarea class="form-input" id="gradeFeedback" rows="3">${sub.feedback || ''}</textarea>
+            </div>
+          `;
+          document.getElementById('gradingModal').classList.add('show');
+        }
+      } catch (error) { console.error('Load submission error:', error); }
+    }
+
+    async function submitGrade() {
+      if (!currentSubmission) return;
+      const score = document.getElementById('gradeScore').value;
+      const feedback = document.getElementById('gradeFeedback').value;
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/homework-submissions?academyId=${academyId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({
+            homeworkId: currentSubmission.homeworkId,
+            submissionId: currentSubmission.id,
+            action: 'grade',
+            score: score ? parseInt(score) : null,
+            feedback
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          closeModal('gradingModal');
+          loadSubmissions();
+          loadHomework();
+        } else {
+          alert(data.message || '채점 실패');
+        }
+      } catch (error) {
+        console.error('Grade error:', error);
+        alert('채점 저장 중 오류');
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

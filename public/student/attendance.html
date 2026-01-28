@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>출결 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #10b981;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .card-body { padding: 20px; }
+
+    /* Month Selector */
+    .month-selector {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .month-btn {
+      background: var(--gray-100);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .month-text {
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+
+    /* Summary */
+    .attendance-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+
+    .summary-item {
+      padding: 14px 8px;
+      background: var(--gray-50);
+      border-radius: 12px;
+    }
+
+    .summary-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .summary-label {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+
+    .summary-value.present { color: var(--success); }
+    .summary-value.late { color: var(--warning); }
+    .summary-value.absent { color: var(--error); }
+
+    /* Records */
+    .records-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .record-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .record-item:last-child { border-bottom: none; }
+
+    .record-date {
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .record-day {
+      font-size: 0.75rem;
+      color: var(--gray-400);
+    }
+
+    .record-date-text {
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+
+    .record-status {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .record-status.present { background: #d1fae5; color: #065f46; }
+    .record-status.late { background: #fef3c7; color: #92400e; }
+    .record-status.absent { background: #fee2e2; color: #991b1b; }
+
+    .record-info { flex: 1; }
+
+    .record-label {
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    .record-time {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+
+    .record-class {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--gray-500);
+      text-decoration: none;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 6px 16px;
+    }
+
+    .nav-item.active { color: var(--primary); }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading {
+      text-align: center;
+      color: var(--gray-400);
+      padding: 40px;
+    }
+
+    @media (max-width: 480px) {
+      .attendance-summary { gap: 8px; }
+      .summary-item { padding: 12px 6px; }
+      .summary-value { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="/student/" class="back-btn" style="text-decoration: none;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </a>
+    <h1 class="header-title">출결 현황</h1>
+  </header>
+
+  <div class="container">
+    <!-- Summary -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">월별 요약</h2>
+        <div class="month-selector">
+          <button class="month-btn" id="prevMonth">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <span class="month-text" id="monthText">-</span>
+          <button class="month-btn" id="nextMonth">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="attendance-summary">
+          <div class="summary-item">
+            <div class="summary-value" id="totalCount">0</div>
+            <div class="summary-label">전체</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-value present" id="presentCount">0</div>
+            <div class="summary-label">출석</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-value late" id="lateCount">0</div>
+            <div class="summary-label">지각</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-value absent" id="absentCount">0</div>
+            <div class="summary-label">결석</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Records -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">출결 기록</h2>
+      </div>
+      <div class="card-body">
+        <div class="records-list" id="recordsList">
+          <div class="loading">로딩 중...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="/student/" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <span>홈</span>
+    </a>
+    <a href="/student/homework.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <span>숙제</span>
+    </a>
+    <a href="/student/messages.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <span>메시지</span>
+    </a>
+    <a href="/student/attendance.html" class="nav-item active">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 11 12 14 22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+      </div>
+      <span>출결</span>
+    </a>
+    <a href="/student/settings.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </div>
+      <span>설정</span>
+    </a>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let currentMonth = new Date();
+    let studentInfo = null;
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+
+      if (savedUser.type !== 'student') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      studentInfo = {
+        id: savedUser.enrollmentId || savedUser.studentId,
+        academyId: savedUser.academyId
+      };
+
+      updateMonthText();
+      loadAttendance();
+
+      document.getElementById('prevMonth').addEventListener('click', () => {
+        currentMonth.setMonth(currentMonth.getMonth() - 1);
+        updateMonthText();
+        loadAttendance();
+      });
+
+      document.getElementById('nextMonth').addEventListener('click', () => {
+        currentMonth.setMonth(currentMonth.getMonth() + 1);
+        updateMonthText();
+        loadAttendance();
+      });
+    }
+
+    function updateMonthText() {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth() + 1;
+      document.getElementById('monthText').textContent = `${year}년 ${month}월`;
+    }
+
+    async function loadAttendance() {
+      if (!studentInfo || !studentInfo.academyId || !studentInfo.id) {
+        document.getElementById('recordsList').innerHTML = '<div class="loading">학생 정보가 없습니다</div>';
+        return;
+      }
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const year = currentMonth.getFullYear();
+        const month = String(currentMonth.getMonth() + 1).padStart(2, '0');
+
+        const res = await fetch(`/api/parent/attendance?academyId=${studentInfo.academyId}&studentId=${studentInfo.id}&month=${year}-${month}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          document.getElementById('totalCount').textContent = data.summary?.total || 0;
+          document.getElementById('presentCount').textContent = data.summary?.present || 0;
+          document.getElementById('lateCount').textContent = data.summary?.late || 0;
+          document.getElementById('absentCount').textContent = data.summary?.absent || 0;
+          renderRecords(data.records || []);
+        } else {
+          document.getElementById('recordsList').innerHTML = '<div class="loading">출결 기록을 불러올 수 없습니다</div>';
+        }
+      } catch (error) {
+        console.error('Load attendance error:', error);
+        document.getElementById('recordsList').innerHTML = '<div class="loading">출결 기록을 불러올 수 없습니다</div>';
+      }
+    }
+
+    function renderRecords(records) {
+      const list = document.getElementById('recordsList');
+
+      if (records.length === 0) {
+        list.innerHTML = '<div class="loading">이 달의 출결 기록이 없습니다</div>';
+        return;
+      }
+
+      const statusMap = {
+        present: { icon: '출', label: '출석', class: 'present' },
+        late: { icon: '지', label: '지각', class: 'late' },
+        absent: { icon: '결', label: '결석', class: 'absent' }
+      };
+
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+
+      list.innerHTML = records.map(r => {
+        const status = statusMap[r.status] || statusMap.present;
+        const date = new Date(r.date);
+        const dateStr = `${date.getMonth() + 1}/${date.getDate()}`;
+        const dayStr = weekdays[date.getDay()];
+
+        return `
+          <div class="record-item">
+            <div class="record-date">
+              <div class="record-day">${dayStr}요일</div>
+              <div class="record-date-text">${dateStr}</div>
+            </div>
+            <div class="record-status ${status.class}">${status.icon}</div>
+            <div class="record-info">
+              <div class="record-label">${status.label}</div>
+              <div class="record-time">${r.time || '-'}</div>
+              ${r.className ? `<div class="record-class">${r.className}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>

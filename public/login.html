@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>로그인 - Flow Mate</title>
+  <meta name="theme-color" content="#667eea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-152x152.png">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .login-card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.25);
+      padding: 48px 40px;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .academy-banner {
+      width: 100%;
+      max-height: 100px;
+      object-fit: contain;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .academy-banner.has-image { display: block; }
+
+    .default-logo {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .academy-name {
+      color: #333;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .login-subtitle {
+      color: #666;
+      font-size: 1rem;
+      margin-top: 8px;
+    }
+
+    .login-form { display: block; }
+
+    .login-info {
+      margin-top: 24px;
+      padding: 16px;
+      background: #f3f4f6;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .login-info p {
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .form-group { margin-bottom: 24px; }
+
+    .form-label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 16px 18px;
+      font-size: 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      background: white;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-input::placeholder { color: #9ca3af; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      padding: 16px 20px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e5e7eb;
+    }
+
+    .btn-full { width: 100%; }
+
+    .btn-lg {
+      padding: 18px 28px;
+      font-size: 1.05rem;
+    }
+
+    .alert {
+      padding: 16px 18px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .alert-info {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading { display: none; }
+    .btn.loading .btn-text { display: none; }
+    .btn.loading .loading { display: inline-flex; }
+
+    .toast {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      padding: 16px 28px;
+      background: #1f2937;
+      color: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 9999;
+      font-size: 1rem;
+      max-width: calc(100vw - 48px);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast.error { background: #ef4444; }
+    .toast.success { background: #10b981; }
+
+    .hidden { display: none !important; }
+
+    /* Academy Selection */
+    .academy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .academy-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .academy-item:hover {
+      border-color: #667eea;
+      background: #f5f3ff;
+    }
+    .academy-item.selected {
+      border-color: #667eea;
+      background: #ede9fe;
+    }
+    .academy-color {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      margin-right: 14px;
+      flex-shrink: 0;
+    }
+    .academy-info {
+      flex: 1;
+    }
+    .academy-info-name {
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 4px;
+    }
+    .academy-info-detail {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    .academy-check {
+      width: 24px;
+      height: 24px;
+      border: 2px solid #d1d5db;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+    }
+    .academy-item.selected .academy-check {
+      background: #667eea;
+      border-color: #667eea;
+      color: white;
+    }
+
+    .forgot-password {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .forgot-password a {
+      color: #6b7280;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .forgot-password a:hover {
+      color: #667eea;
+      text-decoration: underline;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      transform: translateY(20px);
+      transition: transform 0.2s;
+    }
+    .modal-overlay.active .modal {
+      transform: translateY(0);
+    }
+    .modal-header {
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: #9ca3af;
+      border-radius: 8px;
+    }
+    .modal-close:hover { background: #f3f4f6; }
+    .modal-body { padding: 24px; }
+    .modal-footer {
+      padding: 0 24px 24px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step.active {
+      color: #667eea;
+      font-weight: 600;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .step.active .step-num {
+      background: #667eea;
+      color: white;
+    }
+    .step-divider {
+      width: 30px;
+      height: 2px;
+      background: #e5e7eb;
+    }
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+    }
+    .input-with-btn .form-input {
+      flex: 1;
+    }
+    .btn-sm {
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+
+    /* 모바일 반응형 */
+    @media (max-width: 480px) {
+      body {
+        padding: 16px;
+        align-items: flex-start;
+        padding-top: 40px;
+      }
+
+      .login-card {
+        padding: 36px 24px;
+        border-radius: 20px;
+      }
+
+      .login-header {
+        margin-bottom: 32px;
+      }
+
+      .default-logo {
+        font-size: 2rem;
+      }
+
+      .login-subtitle {
+        font-size: 0.95rem;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-input {
+        padding: 14px 16px;
+        font-size: 16px; /* iOS 줌 방지 */
+      }
+
+      .btn {
+        padding: 14px 20px;
+      }
+
+      .btn-lg {
+        padding: 16px 24px;
+      }
+
+      .toast {
+        bottom: 24px;
+        padding: 14px 20px;
+        font-size: 0.95rem;
+      }
+    }
+
+    /* 매우 작은 화면 */
+    @media (max-width: 360px) {
+      body {
+        padding: 12px;
+        padding-top: 24px;
+      }
+
+      .login-card {
+        padding: 28px 20px;
+      }
+
+      .default-logo {
+        font-size: 1.75rem;
+      }
+    }
+
+    /* 큰 화면 */
+    @media (min-width: 768px) {
+      .login-container {
+        max-width: 460px;
+      }
+
+      .login-card {
+        padding: 56px 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <img src="" alt="" class="academy-banner" id="academyBanner">
+        <div class="default-logo" id="defaultLogo">Flow Mate</div>
+        <div class="academy-name" id="academyName"></div>
+        <p class="login-subtitle">학원 관리의 새로운 기준</p>
+      </div>
+
+      <!-- 로그인 폼 -->
+      <form id="loginForm" class="login-form active">
+        <div class="form-group">
+          <label class="form-label">아이디</label>
+          <input type="text" class="form-input" id="loginId" placeholder="이메일 또는 학원코드-전화번호-순번" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">비밀번호</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="비밀번호를 입력하세요" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg">
+          <span class="btn-text">로그인</span>
+          <span class="loading"><span class="spinner"></span></span>
+        </button>
+
+        <div class="forgot-password">
+          <a onclick="showFindIdModal()">아이디 찾기</a>
+          <span style="margin: 0 8px; color: #d1d5db;">|</span>
+          <a onclick="showResetModal()">비밀번호 찾기</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- 아이디 찾기 모달 -->
+  <div class="modal-overlay" id="findIdModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">아이디 찾기</h2>
+        <button class="modal-close" onclick="hideFindIdModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="step-indicator">
+          <div class="step active" id="findIdStep1">
+            <span class="step-num">1</span>
+            <span>전화번호 인증</span>
+          </div>
+          <div class="step-divider"></div>
+          <div class="step" id="findIdStep2">
+            <span class="step-num">2</span>
+            <span>결과 확인</span>
+          </div>
+        </div>
+
+        <!-- Step 1: 전화번호 인증 -->
+        <div id="findIdVerifyStep">
+          <div class="form-group">
+            <label class="form-label">전화번호</label>
+            <div class="input-with-btn">
+              <input type="tel" class="form-input" id="findIdPhone" placeholder="010-0000-0000">
+              <button class="btn btn-primary btn-sm" onclick="requestFindIdCode()" id="findIdSendBtn">인증요청</button>
+            </div>
+          </div>
+          <div class="form-group" id="findIdCodeGroup" style="display: none;">
+            <label class="form-label">인증번호 (6자리)</label>
+            <input type="text" class="form-input" id="findIdCode" placeholder="인증번호 입력" maxlength="6">
+          </div>
+        </div>
+
+        <!-- Step 2: 결과 확인 -->
+        <div id="findIdResultStep" style="display: none;">
+          <div id="findIdAccountList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hideFindIdModal()">닫기</button>
+        <button type="button" class="btn btn-primary" onclick="processFindId()" id="findIdConfirmBtn">다음</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 비밀번호 찾기 모달 -->
+  <div class="modal-overlay" id="resetModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">비밀번호 찾기</h2>
+        <button class="modal-close" onclick="hideResetModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="step-indicator">
+          <div class="step active" id="resetStep1">
+            <span class="step-num">1</span>
+            <span>본인 확인</span>
+          </div>
+          <div class="step-divider"></div>
+          <div class="step" id="resetStep2">
+            <span class="step-num">2</span>
+            <span>비밀번호 변경</span>
+          </div>
+        </div>
+
+        <!-- Step 1: 본인 확인 -->
+        <div id="verifyIdentityStep">
+          <div class="form-group">
+            <label class="form-label">아이디</label>
+            <input type="text" class="form-input" id="resetLoginId" placeholder="이메일 또는 전화번호">
+          </div>
+          <div class="form-group">
+            <label class="form-label">등록된 전화번호</label>
+            <div class="input-with-btn">
+              <input type="tel" class="form-input" id="resetPhone" placeholder="010-0000-0000">
+              <button class="btn btn-primary btn-sm" onclick="requestResetCode()" id="resetSendBtn">인증요청</button>
+            </div>
+          </div>
+          <div class="form-group" id="resetCodeGroup" style="display: none;">
+            <label class="form-label">인증번호 (6자리)</label>
+            <input type="text" class="form-input" id="resetCode" placeholder="인증번호 입력" maxlength="6">
+          </div>
+        </div>
+
+        <!-- Step 2: 비밀번호 변경 -->
+        <div id="newPasswordStep" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">새 비밀번호</label>
+            <input type="password" class="form-input" id="newPassword" placeholder="8자 이상">
+          </div>
+          <div class="form-group">
+            <label class="form-label">새 비밀번호 확인</label>
+            <input type="password" class="form-input" id="newPasswordConfirm" placeholder="비밀번호 다시 입력">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hideResetModal()">취소</button>
+        <button type="button" class="btn btn-primary" onclick="processReset()" id="resetConfirmBtn">다음</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academy Selection Modal -->
+  <div class="modal-overlay" id="academySelectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">학원 선택</h2>
+      </div>
+      <div class="modal-body">
+        <p style="color: #6b7280; margin-bottom: 16px;">여러 학원에 등록되어 있습니다. 이용할 학원을 선택해주세요.</p>
+        <div class="academy-list" id="academyList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hideAcademySelectModal()">취소</button>
+        <button type="button" class="btn btn-primary" onclick="confirmAcademySelection()" id="academySelectBtn">선택</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    // URL에서 학원 코드 추출
+    const pathParts = window.location.pathname.split('/');
+    const academyCode = pathParts[1] && pathParts[1] !== 'login' && pathParts[1] !== 'login.html' ? pathParts[1].toUpperCase() : null;
+
+    // Toast 함수
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // 학원 정보 로드
+    async function loadAcademyInfo() {
+      if (!academyCode) return;
+
+      try {
+        const data = await FlowMate.api.academy.getPublicInfo(academyCode);
+        if (data.branding?.banner) {
+          document.getElementById('academyBanner').src = data.branding.banner;
+          document.getElementById('academyBanner').classList.add('has-image');
+          document.getElementById('defaultLogo').style.display = 'none';
+        }
+        if (data.branding?.primaryColor) {
+          document.documentElement.style.setProperty('--primary-color', data.branding.primaryColor);
+        }
+        document.getElementById('academyName').textContent = data.name;
+        document.getElementById('loginId').placeholder = '전화번호 뒷 8자리-순번';
+      } catch (e) {
+        console.log('학원 정보 없음');
+      }
+    }
+
+    // 다중 학원 선택 관련 변수
+    let pendingLoginResult = null;
+    let selectedAcademyId = null;
+
+    function showAcademySelectModal(academies) {
+      const list = document.getElementById('academyList');
+      list.innerHTML = academies.map((academy, index) => `
+        <div class="academy-item ${index === 0 ? 'selected' : ''}" onclick="selectAcademy('${academy.id}', this)">
+          <div class="academy-color" style="background: ${academy.branding?.primaryColor || '#667eea'}"></div>
+          <div class="academy-info">
+            <div class="academy-info-name">${academy.name}</div>
+            <div class="academy-info-detail">
+              ${academy.childrenCount ? `자녀 ${academy.childrenCount}명` : academy.code}
+            </div>
+          </div>
+          <div class="academy-check">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+        </div>
+      `).join('');
+      selectedAcademyId = academies[0].id;
+      document.getElementById('academySelectModal').classList.add('active');
+    }
+
+    function hideAcademySelectModal() {
+      document.getElementById('academySelectModal').classList.remove('active');
+      pendingLoginResult = null;
+      selectedAcademyId = null;
+    }
+
+    function selectAcademy(academyId, element) {
+      selectedAcademyId = academyId;
+      document.querySelectorAll('.academy-item').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+    }
+
+    async function confirmAcademySelection() {
+      if (!pendingLoginResult || !selectedAcademyId) return;
+
+      const btn = document.getElementById('academySelectBtn');
+      btn.disabled = true;
+      btn.textContent = '이동 중...';
+
+      try {
+        await firebase.auth().signInWithCustomToken(pendingLoginResult.customToken);
+
+        // 선택한 학원 정보 찾기
+        const selectedAcademy = pendingLoginResult.academies.find(a => a.id === selectedAcademyId);
+
+        localStorage.setItem('flowmate_user', JSON.stringify(pendingLoginResult.user));
+        if (selectedAcademy) {
+          localStorage.setItem('flowmate_academy', JSON.stringify(selectedAcademy));
+        }
+
+        const redirectMap = {
+          superadmin: '/superadmin/',
+          academy_admin: '/academy/',
+          teacher: '/teacher/',
+          parent: '/parent/',
+          student: '/student/',
+        };
+
+        window.location.href = redirectMap[pendingLoginResult.user.type] || '/';
+      } catch (error) {
+        showToast('오류가 발생했습니다', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '선택';
+      }
+    }
+
+    // 로그인 처리
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+
+      try {
+        btn.disabled = true;
+        btn.classList.add('loading');
+
+        const loginId = document.getElementById('loginId').value;
+        const password = document.getElementById('loginPassword').value;
+
+        const result = await FlowMate.api.auth.login(loginId, password, academyCode);
+
+        if (result.ok && result.customToken) {
+          // 다중 학원 사용자인 경우 선택 모달 표시
+          if (result.user.isMultiAcademy && result.academies && result.academies.length > 1) {
+            pendingLoginResult = result;
+            showAcademySelectModal(result.academies);
+            return;
+          }
+
+          await firebase.auth().signInWithCustomToken(result.customToken);
+
+          localStorage.setItem('flowmate_user', JSON.stringify(result.user));
+          if (result.academy) {
+            localStorage.setItem('flowmate_academy', JSON.stringify(result.academy));
+          }
+
+          const redirectMap = {
+            superadmin: '/superadmin/',
+            academy_admin: academyCode ? `/${academyCode}/academy/` : '/academy/',
+            teacher: academyCode ? `/${academyCode}/teacher/` : '/teacher/',
+            parent: academyCode ? `/${academyCode}/parent/` : '/parent/',
+            student: academyCode ? `/${academyCode}/student/` : '/student/',
+          };
+
+          window.location.href = redirectMap[result.user.type] || '/';
+        }
+      } catch (error) {
+        showToast(error.message || '로그인에 실패했습니다', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+      }
+    });
+
+    // 비밀번호 찾기 관련 변수
+    let resetStep = 1;
+    let resetUserId = null;
+    let resetVerificationCode = null;
+
+    // 비밀번호 찾기 모달 표시
+    function showResetModal() {
+      resetStep = 1;
+      resetUserId = null;
+      resetVerificationCode = null;
+      document.getElementById('verifyIdentityStep').style.display = 'block';
+      document.getElementById('newPasswordStep').style.display = 'none';
+      document.getElementById('resetStep1').classList.add('active');
+      document.getElementById('resetStep2').classList.remove('active');
+      document.getElementById('resetLoginId').value = '';
+      document.getElementById('resetPhone').value = '';
+      document.getElementById('resetCode').value = '';
+      document.getElementById('resetCodeGroup').style.display = 'none';
+      document.getElementById('resetConfirmBtn').textContent = '다음';
+      document.getElementById('resetModal').classList.add('active');
+    }
+
+    function hideResetModal() {
+      document.getElementById('resetModal').classList.remove('active');
+    }
+
+    // 인증 코드 요청
+    async function requestResetCode() {
+      const loginId = document.getElementById('resetLoginId').value.trim();
+      const phone = document.getElementById('resetPhone').value.trim();
+
+      if (!loginId || !phone) {
+        showToast('아이디와 전화번호를 입력해주세요', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('resetSendBtn');
+      btn.disabled = true;
+      btn.textContent = '발송 중...';
+
+      try {
+        const response = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'request_verification',
+            loginId: loginId,
+            phone: phone,
+          }),
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          showToast('인증번호가 발송되었습니다', 'success');
+          document.getElementById('resetCodeGroup').style.display = 'block';
+          resetUserId = result.userId;
+          // 개발 모드에서 인증번호 자동 입력 (콘솔 출력 제거)
+          if (result._devCode) {
+            resetVerificationCode = result._devCode;
+          }
+        } else {
+          showToast(result.message || '인증번호 발송 실패', 'error');
+        }
+      } catch (error) {
+        console.error('Reset code error:', error);
+        showToast('오류가 발생했습니다', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '재발송';
+      }
+    }
+
+    // 비밀번호 재설정 프로세스
+    async function processReset() {
+      if (resetStep === 1) {
+        // Step 1 -> Step 2
+        const code = document.getElementById('resetCode').value.trim();
+        if (!code) {
+          showToast('인증번호를 입력해주세요', 'error');
+          return;
+        }
+        if (code.length !== 6) {
+          showToast('6자리 인증번호를 입력해주세요', 'error');
+          return;
+        }
+
+        resetVerificationCode = code;
+        resetStep = 2;
+        document.getElementById('verifyIdentityStep').style.display = 'none';
+        document.getElementById('newPasswordStep').style.display = 'block';
+        document.getElementById('resetStep1').classList.remove('active');
+        document.getElementById('resetStep2').classList.add('active');
+        document.getElementById('resetConfirmBtn').textContent = '변경하기';
+      } else {
+        // Step 2: 비밀번호 변경
+        const newPassword = document.getElementById('newPassword').value;
+        const newPasswordConfirm = document.getElementById('newPasswordConfirm').value;
+
+        if (!newPassword || !newPasswordConfirm) {
+          showToast('비밀번호를 입력해주세요', 'error');
+          return;
+        }
+        if (newPassword.length < 8) {
+          showToast('비밀번호는 8자 이상이어야 합니다', 'error');
+          return;
+        }
+        if (newPassword !== newPasswordConfirm) {
+          showToast('비밀번호가 일치하지 않습니다', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('resetConfirmBtn');
+        btn.disabled = true;
+        btn.textContent = '변경 중...';
+
+        try {
+          const response = await fetch('/api/auth/reset-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'reset_password',
+              userId: resetUserId,
+              verificationCode: resetVerificationCode,
+              newPassword: newPassword,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (result.ok) {
+            showToast('비밀번호가 변경되었습니다', 'success');
+            hideResetModal();
+          } else {
+            showToast(result.message || '비밀번호 변경 실패', 'error');
+          }
+        } catch (error) {
+          console.error('Reset password error:', error);
+          showToast('오류가 발생했습니다', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '변경하기';
+        }
+      }
+    }
+
+    // ===== 아이디 찾기 =====
+    let findIdStep = 1;
+
+    function showFindIdModal() {
+      findIdStep = 1;
+      document.getElementById('findIdVerifyStep').style.display = 'block';
+      document.getElementById('findIdResultStep').style.display = 'none';
+      document.getElementById('findIdStep1').classList.add('active');
+      document.getElementById('findIdStep2').classList.remove('active');
+      document.getElementById('findIdPhone').value = '';
+      document.getElementById('findIdCode').value = '';
+      document.getElementById('findIdCodeGroup').style.display = 'none';
+      document.getElementById('findIdConfirmBtn').textContent = '다음';
+      document.getElementById('findIdConfirmBtn').style.display = 'block';
+      document.getElementById('findIdModal').classList.add('active');
+    }
+
+    function hideFindIdModal() {
+      document.getElementById('findIdModal').classList.remove('active');
+    }
+
+    // 아이디 찾기 인증 코드 요청
+    async function requestFindIdCode() {
+      const phone = document.getElementById('findIdPhone').value.trim();
+      if (!phone) {
+        showToast('전화번호를 입력해주세요', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('findIdSendBtn');
+      btn.disabled = true;
+      btn.textContent = '발송 중...';
+
+      try {
+        const response = await fetch('/api/auth/find-id', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'request_verification',
+            phone: phone,
+          }),
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          showToast('인증번호가 발송되었습니다', 'success');
+          document.getElementById('findIdCodeGroup').style.display = 'block';
+          // 개발 모드 인증번호 (콘솔 출력 제거 - 보안)
+        } else {
+          showToast(result.message || '인증번호 발송 실패', 'error');
+        }
+      } catch (error) {
+        console.error('Find ID code error:', error);
+        showToast('오류가 발생했습니다', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '재발송';
+      }
+    }
+
+    // 아이디 찾기 프로세스
+    async function processFindId() {
+      if (findIdStep === 1) {
+        // Step 1 -> Step 2
+        const phone = document.getElementById('findIdPhone').value.trim();
+        const code = document.getElementById('findIdCode').value.trim();
+
+        if (!code) {
+          showToast('인증번호를 입력해주세요', 'error');
+          return;
+        }
+        if (code.length !== 6) {
+          showToast('6자리 인증번호를 입력해주세요', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('findIdConfirmBtn');
+        btn.disabled = true;
+        btn.textContent = '조회 중...';
+
+        try {
+          const response = await fetch('/api/auth/find-id', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'find_id',
+              phone: phone,
+              verificationCode: code,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (result.ok && result.accounts && result.accounts.length > 0) {
+            // 결과 표시
+            const accountList = document.getElementById('findIdAccountList');
+            accountList.innerHTML = `
+              <p style="margin-bottom: 16px; color: #374151;">
+                <strong>${result.accounts.length}개</strong>의 계정을 찾았습니다.
+              </p>
+              ${result.accounts.map(acc => `
+                <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="background: #667eea; color: white; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;">
+                      ${acc.typeLabel}
+                    </span>
+                    ${acc.academyName ? `<span style="font-size: 0.85rem; color: #6b7280;">${acc.academyName}</span>` : ''}
+                  </div>
+                  <div style="font-size: 1.1rem; font-weight: 600; color: #1f2937; font-family: monospace;">
+                    ${acc.loginId}
+                  </div>
+                  ${acc.studentName ? `<div style="font-size: 0.9rem; color: #6b7280; margin-top: 4px;">${acc.studentName}</div>` : ''}
+                </div>
+              `).join('')}
+              <p style="margin-top: 16px; font-size: 0.85rem; color: #9ca3af; text-align: center;">
+                * 보안을 위해 아이디 일부가 가려져 있습니다
+              </p>
+            `;
+
+            findIdStep = 2;
+            document.getElementById('findIdVerifyStep').style.display = 'none';
+            document.getElementById('findIdResultStep').style.display = 'block';
+            document.getElementById('findIdStep1').classList.remove('active');
+            document.getElementById('findIdStep2').classList.add('active');
+            document.getElementById('findIdConfirmBtn').style.display = 'none';
+          } else {
+            showToast(result.message || '등록된 계정이 없습니다', 'error');
+          }
+        } catch (error) {
+          console.error('Find ID error:', error);
+          showToast('오류가 발생했습니다', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '다음';
+        }
+      }
+    }
+
+    // 초기화
+    loadAcademyInfo();
+  </script>
+</body>
+</html>

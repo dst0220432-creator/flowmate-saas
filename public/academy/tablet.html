@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>출결 체크 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #667eea;
+      --primary-dark: #5a67d8;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .academy-name {
+      color: var(--gray-600);
+      font-size: 1rem;
+      margin-bottom: 32px;
+    }
+    .title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: var(--gray-500);
+      margin-bottom: 32px;
+    }
+    .keypad-display {
+      background: var(--gray-50);
+      border: 2px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 20px;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 12px;
+      text-align: center;
+      margin-bottom: 24px;
+      min-height: 70px;
+      color: var(--gray-900);
+    }
+    .keypad-display.error {
+      border-color: var(--error);
+      animation: shake 0.5s;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .key {
+      background: var(--gray-100);
+      border: none;
+      border-radius: 16px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--gray-800);
+      font-family: inherit;
+    }
+    .key:hover { background: var(--gray-200); }
+    .key:active {
+      transform: scale(0.95);
+      background: var(--gray-300);
+    }
+    .key.delete {
+      background: var(--gray-200);
+      font-size: 1.2rem;
+    }
+    .key.submit {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-size: 1.2rem;
+    }
+    .key.submit:hover {
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .result {
+      display: none;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+    .result.success {
+      display: block;
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .result.error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .result-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+    .result-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .result-time {
+      font-size: 1rem;
+    }
+    .result-status {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .recent-list {
+      text-align: left;
+      margin-top: 24px;
+      border-top: 1px solid var(--gray-200);
+      padding-top: 20px;
+    }
+    .recent-title {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      margin-bottom: 12px;
+    }
+    .recent-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+      gap: 12px;
+    }
+    .recent-item:last-child { border-bottom: none; }
+    .recent-avatar {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .recent-info { flex: 1; }
+    .recent-name { font-weight: 600; color: var(--gray-800); font-size: 0.95rem; }
+    .recent-time { font-size: 0.8rem; color: var(--gray-400); }
+    .recent-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .recent-status.in { background: #d1fae5; color: #065f46; }
+    .recent-status.out { background: #fef3c7; color: #92400e; }
+    .clock {
+      font-size: 2rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .admin-link {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .admin-link:hover { background: rgba(255,255,255,0.3); }
+    .loading {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .loading.active { display: flex; }
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid white;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="clock" id="clock">00:00:00</div>
+
+  <div class="container">
+    <div class="logo">Flow Mate</div>
+    <div class="academy-name" id="academyName">학원 이름</div>
+
+    <div id="inputSection">
+      <h1 class="title">출결 체크</h1>
+      <p class="subtitle">전화번호 뒤 4자리를 입력하세요</p>
+
+      <div class="keypad-display" id="display">____</div>
+
+      <div class="keypad">
+        <button class="key" onclick="pressKey('1')">1</button>
+        <button class="key" onclick="pressKey('2')">2</button>
+        <button class="key" onclick="pressKey('3')">3</button>
+        <button class="key" onclick="pressKey('4')">4</button>
+        <button class="key" onclick="pressKey('5')">5</button>
+        <button class="key" onclick="pressKey('6')">6</button>
+        <button class="key" onclick="pressKey('7')">7</button>
+        <button class="key" onclick="pressKey('8')">8</button>
+        <button class="key" onclick="pressKey('9')">9</button>
+        <button class="key delete" onclick="deleteKey()">지우기</button>
+        <button class="key" onclick="pressKey('0')">0</button>
+        <button class="key submit" onclick="submitTag()">확인</button>
+      </div>
+    </div>
+
+    <div class="result" id="result">
+      <div class="result-icon" id="resultIcon"></div>
+      <div class="result-name" id="resultName"></div>
+      <div class="result-time" id="resultTime"></div>
+      <div class="result-status" id="resultStatus"></div>
+    </div>
+
+    <div class="recent-list" id="recentList">
+      <div class="recent-title">최근 출결</div>
+      <div id="recentItems">
+        <!-- 동적으로 채워짐 -->
+      </div>
+    </div>
+  </div>
+
+  <a href="/academy/" class="admin-link">관리자 페이지</a>
+
+  <div class="loading" id="loading">
+    <div class="loading-spinner"></div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academyId = null;
+    let code = '';
+    let recentTags = [];
+
+    // 시계 업데이트
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 초기화
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+      academyId = savedAcademy.id;
+
+      if (!academyId) {
+        // URL에서 학원 코드 확인
+        const urlParams = new URLSearchParams(window.location.search);
+        const academyCode = urlParams.get('code');
+        if (academyCode) {
+          // 학원 코드로 학원 정보 조회
+          try {
+            const res = await fetch(`/api/academy/info?code=${academyCode}`);
+            const data = await res.json();
+            if (data.ok && data.academy) {
+              academyId = data.academy.id;
+              document.getElementById('academyName').textContent = data.academy.name;
+            }
+          } catch (error) {
+            console.error('Academy lookup error:', error);
+          }
+        }
+      } else {
+        document.getElementById('academyName').textContent = savedAcademy.name || '학원';
+      }
+
+      loadRecentTags();
+    }
+
+    function updateDisplay() {
+      const display = document.getElementById('display');
+      let displayText = code.padEnd(4, '_');
+      display.textContent = displayText;
+    }
+
+    function pressKey(num) {
+      if (code.length < 4) {
+        code += num;
+        updateDisplay();
+
+        // 4자리 입력 완료 시 자동 제출
+        if (code.length === 4) {
+          setTimeout(submitTag, 200);
+        }
+      }
+    }
+
+    function deleteKey() {
+      code = code.slice(0, -1);
+      updateDisplay();
+    }
+
+    async function submitTag() {
+      if (code.length !== 4) {
+        showError('4자리 숫자를 입력해주세요');
+        return;
+      }
+
+      document.getElementById('loading').classList.add('active');
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/academy/attendance/tag', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token ? `Bearer ${token}` : ''
+          },
+          body: JSON.stringify({
+            academyId,
+            phone4: code
+          })
+        });
+
+        const data = await res.json();
+        document.getElementById('loading').classList.remove('active');
+
+        if (data.ok) {
+          showSuccess(data);
+          addToRecent(data);
+        } else {
+          showError(data.message || '학생을 찾을 수 없습니다');
+        }
+      } catch (error) {
+        document.getElementById('loading').classList.remove('active');
+        console.error('Tag error:', error);
+        showError('서버 오류가 발생했습니다');
+      }
+    }
+
+    function showSuccess(data) {
+      const result = document.getElementById('result');
+      result.className = 'result success';
+
+      document.getElementById('resultIcon').textContent = data.type === 'in' ? '✅' : '👋';
+      document.getElementById('resultName').textContent = data.studentName;
+      document.getElementById('resultTime').textContent = formatTime(new Date());
+      document.getElementById('resultStatus').textContent = data.type === 'in' ? '등원 완료' : '하원 완료';
+
+      document.getElementById('inputSection').style.display = 'none';
+      result.style.display = 'block';
+
+      // 3초 후 초기화
+      setTimeout(resetInput, 3000);
+    }
+
+    function showError(message) {
+      const display = document.getElementById('display');
+      display.classList.add('error');
+      alert(message);
+
+      setTimeout(() => {
+        display.classList.remove('error');
+        code = '';
+        updateDisplay();
+      }, 500);
+    }
+
+    function resetInput() {
+      code = '';
+      updateDisplay();
+      document.getElementById('inputSection').style.display = 'block';
+      document.getElementById('result').style.display = 'none';
+    }
+
+    function formatTime(date) {
+      const h = String(date.getHours()).padStart(2, '0');
+      const m = String(date.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function addToRecent(data) {
+      recentTags.unshift({
+        name: data.studentName,
+        time: new Date(),
+        type: data.type
+      });
+      if (recentTags.length > 5) recentTags.pop();
+      renderRecentTags();
+      saveRecentTags();
+    }
+
+    function renderRecentTags() {
+      const container = document.getElementById('recentItems');
+      if (recentTags.length === 0) {
+        container.innerHTML = '<div style="color: var(--gray-400); text-align: center; padding: 20px;">아직 출결 기록이 없습니다</div>';
+        return;
+      }
+
+      container.innerHTML = recentTags.map(tag => `
+        <div class="recent-item">
+          <div class="recent-avatar">${tag.name.charAt(0)}</div>
+          <div class="recent-info">
+            <div class="recent-name">${tag.name}</div>
+            <div class="recent-time">${formatTime(new Date(tag.time))}</div>
+          </div>
+          <div class="recent-status ${tag.type}">${tag.type === 'in' ? '등원' : '하원'}</div>
+        </div>
+      `).join('');
+    }
+
+    function saveRecentTags() {
+      localStorage.setItem('flowmate_recent_tags', JSON.stringify(recentTags));
+    }
+
+    function loadRecentTags() {
+      try {
+        const saved = localStorage.getItem('flowmate_recent_tags');
+        if (saved) {
+          recentTags = JSON.parse(saved);
+          // 오늘 것만 표시
+          const today = new Date().toDateString();
+          recentTags = recentTags.filter(tag => new Date(tag.time).toDateString() === today);
+        }
+      } catch (e) {
+        recentTags = [];
+      }
+      renderRecentTags();
+    }
+
+    // 키보드 입력 지원
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') {
+        pressKey(e.key);
+      } else if (e.key === 'Backspace') {
+        deleteKey();
+      } else if (e.key === 'Enter') {
+        submitTag();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

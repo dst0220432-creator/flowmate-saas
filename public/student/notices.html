@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>공지사항 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #667eea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .notice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .notice-card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .notice-card:hover {
+      border-color: var(--success);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+    }
+
+    .notice-card.pinned {
+      border-color: var(--warning);
+      background: linear-gradient(135deg, #fffbeb 0%, white 100%);
+    }
+
+    .notice-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .notice-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--gray-100);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .notice-card.pinned .notice-icon {
+      background: #fef3c7;
+    }
+
+    .notice-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notice-title {
+      font-weight: 700;
+      color: var(--gray-900);
+      font-size: 1rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pin-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      background: var(--warning);
+      color: white;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .notice-summary {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .notice-meta {
+      padding: 12px 20px;
+      background: var(--gray-50);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--gray-500);
+    }
+
+    .notice-author {
+      font-weight: 500;
+    }
+
+    /* Detail Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 300;
+      padding: 20px;
+    }
+
+    .modal.hidden { display: none; }
+
+    .modal-content {
+      background: white;
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 600px;
+      max-height: 85vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      flex: 1;
+      padding-right: 16px;
+    }
+
+    .modal-close {
+      background: var(--gray-100);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--gray-500);
+      flex-shrink: 0;
+    }
+
+    .modal-meta {
+      padding: 12px 20px;
+      background: var(--gray-50);
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      display: flex;
+      gap: 16px;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-body p {
+      margin-bottom: 16px;
+      white-space: pre-wrap;
+    }
+
+    .attachments {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--gray-100);
+    }
+
+    .attachments-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 12px;
+    }
+
+    .attachment-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--gray-50);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      text-decoration: none;
+      color: var(--gray-700);
+      font-size: 0.9rem;
+    }
+
+    .attachment-item:hover {
+      background: var(--gray-100);
+    }
+
+    /* Comments */
+    .comments-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--gray-100);
+    }
+
+    .comments-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .comments-count {
+      background: var(--success);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .comment-item {
+      background: var(--gray-50);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .comment-author {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--gray-900);
+    }
+
+    .comment-author-badge {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+
+    .comment-author-badge.teacher {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .comment-author-badge.student {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .comment-author-badge.parent {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .comment-date {
+      font-size: 0.75rem;
+      color: var(--gray-400);
+    }
+
+    .comment-content {
+      font-size: 0.9rem;
+      color: var(--gray-700);
+      line-height: 1.5;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .comment-input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: none;
+    }
+
+    .comment-input:focus {
+      outline: none;
+      border-color: var(--success);
+    }
+
+    .comment-submit {
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .comment-submit:disabled {
+      background: var(--gray-300);
+      cursor: not-allowed;
+    }
+
+    .comments-disabled {
+      text-align: center;
+      color: var(--gray-400);
+      font-size: 0.85rem;
+      padding: 16px;
+    }
+
+    .notice-comment-count {
+      font-size: 0.75rem;
+      color: var(--gray-400);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray-400);
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    .empty-text {
+      font-size: 1rem;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--gray-500);
+      text-decoration: none;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 6px 16px;
+      border-radius: 8px;
+    }
+
+    .nav-item.active { color: #10b981; }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Loading */
+    .loading-page {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--gray-200);
+      border-top-color: #10b981;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (min-width: 600px) {
+      .modal-content {
+        border-radius: 20px;
+        margin-bottom: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <header class="header">
+    <a href="/student/" class="back-btn" style="text-decoration: none;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </a>
+    <h1 class="header-title">공지사항</h1>
+  </header>
+
+  <div class="container">
+    <div class="notice-list" id="noticeList">
+      <div class="empty-state">
+        <div class="empty-icon">...</div>
+        <div class="empty-text">로딩 중...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal hidden" id="detailModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">공지 제목</h2>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-meta">
+        <span id="modalAuthor">작성자</span>
+        <span id="modalDate">날짜</span>
+      </div>
+      <div class="modal-body" id="modalBody">
+        내용
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="/student/" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <span>홈</span>
+    </a>
+    <a href="/student/homework.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <span>숙제</span>
+    </a>
+    <a href="/student/messages.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <span>메시지</span>
+    </a>
+    <a href="/student/notices.html" class="nav-item active">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </div>
+      <span>공지</span>
+    </a>
+    <a href="/student/settings.html" class="nav-item">
+      <div class="nav-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </div>
+      <span>설정</span>
+    </a>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let studentInfo = null;
+    let allNotices = [];
+
+    async function checkAuth() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+
+      if (savedUser.type !== 'student') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      studentInfo = {
+        id: savedUser.enrollmentId || savedUser.studentId,
+        academyId: savedUser.academyId
+      };
+
+      document.getElementById('loadingPage').style.display = 'none';
+      loadNotices();
+    }
+
+    async function loadNotices() {
+      const list = document.getElementById('noticeList');
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/student/notices?academyId=${studentInfo.academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.notices) {
+          allNotices = data.notices;
+          renderNotices(data.notices);
+        } else {
+          list.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">&#128240;</div>
+              <div class="empty-text">공지사항이 없습니다</div>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('Load notices error:', error);
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">&#128533;</div>
+            <div class="empty-text">공지사항을 불러올 수 없습니다</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderNotices(notices) {
+      const list = document.getElementById('noticeList');
+
+      if (notices.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">&#128240;</div>
+            <div class="empty-text">공지사항이 없습니다</div>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = notices.map(notice => {
+        const date = notice.createdAt ? new Date(notice.createdAt) : null;
+        const dateStr = date ? date.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' }) : '';
+        const commentCount = notice.commentCount || 0;
+
+        return `
+          <div class="notice-card ${notice.isPinned ? 'pinned' : ''}" onclick="viewNotice('${notice.id}')">
+            <div class="notice-header">
+              <div class="notice-icon">${notice.isPinned ? '&#128204;' : '&#128227;'}</div>
+              <div class="notice-info">
+                <div class="notice-title">
+                  ${notice.title}
+                  ${notice.isPinned ? '<span class="pin-badge">중요</span>' : ''}
+                </div>
+                <div class="notice-summary">${notice.summary || ''}</div>
+              </div>
+            </div>
+            <div class="notice-meta">
+              <span class="notice-author">${notice.authorName || '학원'}</span>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                ${commentCount > 0 ? `<span class="notice-comment-count">&#128172; ${commentCount}</span>` : ''}
+                <span>${dateStr}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let currentNoticeId = null;
+    let currentNotice = null;
+
+    async function viewNotice(noticeId) {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/student/notices?academyId=${studentInfo.academyId}&noticeId=${noticeId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.notice) {
+          currentNoticeId = noticeId;
+          currentNotice = data.notice;
+          showModal(data.notice, data.comments || []);
+        } else {
+          alert('공지사항을 불러올 수 없습니다');
+        }
+      } catch (error) {
+        console.error('View notice error:', error);
+        alert('오류가 발생했습니다');
+      }
+    }
+
+    function showModal(notice, comments = []) {
+      document.getElementById('modalTitle').textContent = notice.title;
+      document.getElementById('modalAuthor').textContent = notice.authorName || '학원';
+
+      const date = notice.createdAt ? new Date(notice.createdAt) : null;
+      document.getElementById('modalDate').textContent = date
+        ? date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
+        : '';
+
+      let bodyHTML = `<p>${(notice.content || '').replace(/\n/g, '<br>')}</p>`;
+
+      if (notice.attachments && notice.attachments.length > 0) {
+        bodyHTML += `
+          <div class="attachments">
+            <div class="attachments-title">첨부파일</div>
+            ${notice.attachments.map(att => `
+              <a href="${att.url}" target="_blank" class="attachment-item">
+                &#128206; ${att.name || '첨부파일'}
+              </a>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // 댓글 섹션
+      bodyHTML += `<div class="comments-section">`;
+      bodyHTML += `<div class="comments-title">댓글 <span class="comments-count">${comments.length}</span></div>`;
+
+      if (comments.length > 0) {
+        bodyHTML += `<div class="comment-list">`;
+        comments.forEach(comment => {
+          const commentDate = comment.createdAt ? new Date(comment.createdAt) : null;
+          const commentDateStr = commentDate
+            ? commentDate.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            : '';
+          const authorBadge = {
+            teacher: '선생님',
+            student: '학생',
+            parent: '학부모',
+            academy_admin: '관리자'
+          }[comment.authorType] || '';
+
+          bodyHTML += `
+            <div class="comment-item">
+              <div class="comment-header">
+                <span class="comment-author">
+                  ${comment.authorName}
+                  ${authorBadge ? `<span class="comment-author-badge ${comment.authorType}">${authorBadge}</span>` : ''}
+                </span>
+                <span class="comment-date">${commentDateStr}</span>
+              </div>
+              <div class="comment-content">${comment.content}</div>
+            </div>
+          `;
+        });
+        bodyHTML += `</div>`;
+      }
+
+      // 댓글 입력 폼
+      if (notice.allowComments !== false) {
+        bodyHTML += `
+          <div class="comment-form">
+            <textarea id="commentInput" class="comment-input" rows="2" placeholder="댓글을 입력하세요..."></textarea>
+            <button class="comment-submit" onclick="submitComment()">등록</button>
+          </div>
+        `;
+      } else {
+        bodyHTML += `<div class="comments-disabled">댓글이 비활성화되었습니다</div>`;
+      }
+
+      bodyHTML += `</div>`;
+
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    async function submitComment() {
+      const input = document.getElementById('commentInput');
+      const content = input?.value?.trim();
+
+      if (!content) {
+        alert('댓글 내용을 입력해주세요');
+        return;
+      }
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/student/notices?academyId=${studentInfo.academyId}`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            noticeId: currentNoticeId,
+            content
+          })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          // 공지사항 다시 로드하여 댓글 갱신
+          await viewNotice(currentNoticeId);
+          // 목록도 갱신
+          loadNotices();
+        } else {
+          alert(data.message || '댓글 등록에 실패했습니다');
+        }
+      } catch (error) {
+        console.error('Submit comment error:', error);
+        alert('오류가 발생했습니다');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // Close modal on background click
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') {
+        closeModal();
+      }
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>

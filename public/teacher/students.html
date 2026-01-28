@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학생 관리 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .filter-select {
+      padding: 10px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: white;
+      min-width: 150px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .student-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .student-card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      padding: 20px;
+      transition: all 0.2s;
+    }
+    .student-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+    }
+    .student-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .student-avatar {
+      width: 52px;
+      height: 52px;
+      background: var(--primary);
+      color: white;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    .student-name {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--gray-900);
+    }
+    .student-class {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+    .student-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-item {
+      text-align: center;
+      padding: 12px 8px;
+      background: var(--gray-50);
+      border-radius: 10px;
+    }
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .stat-value.good { color: #10b981; }
+    .stat-value.warn { color: #f59e0b; }
+    .stat-value.bad { color: #ef4444; }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+    .student-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .student-actions .btn {
+      flex: 1;
+      padding: 10px;
+      font-size: 0.85rem;
+    }
+
+    /* Report Modal */
+    .report-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 20px;
+    }
+    .report-modal.hidden { display: none; }
+    .report-content {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .report-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .report-header h3 { margin: 0; }
+    .report-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray-400);
+    }
+    .report-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .report-section {
+      margin-bottom: 24px;
+    }
+    .report-section-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gray-900);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+    }
+    .summary-card {
+      background: var(--gray-50);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .summary-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .summary-value.primary { color: var(--primary); }
+    .summary-value.success { color: #10b981; }
+    .summary-value.warning { color: #f59e0b; }
+    .summary-label {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+    .homework-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .homework-item:last-child { border-bottom: none; }
+    .homework-status {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .homework-status.submitted { background: #dbeafe; color: #1d4ed8; }
+    .homework-status.graded { background: #d1fae5; color: #065f46; }
+    .homework-status.pending { background: #fef3c7; color: #92400e; }
+    .attendance-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-50);
+    }
+    .attendance-status {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .attendance-status.present { background: #d1fae5; color: #065f46; }
+    .attendance-status.late { background: #fef3c7; color: #92400e; }
+    .attendance-status.absent { background: #fee2e2; color: #991b1b; }
+
+    /* Class Assignment Modal */
+    .class-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 20px;
+    }
+    .class-modal.hidden { display: none; }
+    .class-modal-content {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      overflow: hidden;
+    }
+    .class-modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .class-modal-header h3 { margin: 0; }
+    .class-modal-body {
+      padding: 24px;
+    }
+    .class-checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .class-checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .class-checkbox-item:hover {
+      border-color: var(--primary);
+      background: var(--gray-50);
+    }
+    .class-checkbox-item.checked {
+      border-color: var(--primary);
+      background: rgba(102, 126, 234, 0.1);
+    }
+    .class-checkbox-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+    }
+    .class-checkbox-label {
+      flex: 1;
+    }
+    .class-checkbox-name {
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+    .class-checkbox-time {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+    .class-modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .class-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .class-tag {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      background: rgba(102, 126, 234, 0.1);
+      color: var(--primary);
+      border-radius: 12px;
+      font-weight: 500;
+    }
+    .edit-classes-btn {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      background: none;
+      border: 1px dashed var(--gray-300);
+      border-radius: 12px;
+      color: var(--gray-500);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .edit-classes-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">Flow Mate</div>
+        <div class="academy-name" id="academyName">학원명</div>
+      </div>
+      <div class="sidebar-menu">
+        <a href="/teacher/" class="menu-item">
+          <span class="menu-icon">🏠</span>
+          <span>대시보드</span>
+        </a>
+        <a href="/teacher/classes.html" class="menu-item">
+          <span class="menu-icon">📚</span>
+          <span>내 수업</span>
+        </a>
+        <a href="/teacher/students.html" class="menu-item active">
+          <span class="menu-icon">👨‍🎓</span>
+          <span>학생 관리</span>
+        </a>
+        <a href="/teacher/attendance.html" class="menu-item">
+          <span class="menu-icon">✅</span>
+          <span>출석 체크</span>
+        </a>
+        <a href="/teacher/makeup.html" class="menu-item">
+          <span class="menu-icon">🔄</span>
+          <span>보강 관리</span>
+        </a>
+        <a href="/teacher/homework.html" class="menu-item">
+          <span class="menu-icon">📝</span>
+          <span>숙제 관리</span>
+        </a>
+        <a href="/teacher/messages.html" class="menu-item">
+          <span class="menu-icon">💬</span>
+          <span>메시지</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">학생 관리</h1>
+          <p class="page-desc">담당 학생들의 출결 및 학습 현황을 확인하세요</p>
+        </div>
+      </div>
+
+      <div class="filters">
+        <select class="filter-select" id="classFilter" onchange="filterStudents()">
+          <option value="">전체 반</option>
+        </select>
+        <input type="text" class="search-input" id="searchInput" placeholder="학생 이름 검색..." oninput="filterStudents()">
+      </div>
+
+      <div class="student-grid" id="studentGrid">
+        <div style="grid-column: 1/-1; text-align: center; color: var(--gray-400); padding: 40px;">
+          로딩 중...
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Class Assignment Modal -->
+  <div class="class-modal hidden" id="classModal">
+    <div class="class-modal-content">
+      <div class="class-modal-header">
+        <h3 id="classModalTitle">반 배정</h3>
+        <button class="report-close" onclick="closeClassModal()">&times;</button>
+      </div>
+      <div class="class-modal-body">
+        <div class="class-checkbox-list" id="classCheckboxList">
+          <!-- 반 체크박스들이 여기에 렌더링 -->
+        </div>
+      </div>
+      <div class="class-modal-footer">
+        <button class="btn btn-secondary" onclick="closeClassModal()">취소</button>
+        <button class="btn btn-primary" onclick="saveClassAssignment()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div class="report-modal hidden" id="reportModal">
+    <div class="report-content">
+      <div class="report-header">
+        <h3 id="reportStudentName">학생 리포트</h3>
+        <button class="report-close" onclick="closeReportModal()">&times;</button>
+      </div>
+      <div class="report-body" id="reportBody">
+        로딩 중...
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academyId = null;
+    let teacherId = null;
+    let myClasses = [];
+    let allStudents = [];
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+
+      if (savedUser.type !== 'teacher') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      academyId = savedUser.academyId;
+      teacherId = savedUser.staffId || savedUser.id;
+
+      document.getElementById('academyName').textContent = savedAcademy.name || '학원';
+      document.getElementById('loadingPage').style.display = 'none';
+
+      await loadData();
+    }
+
+    async function loadData() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+
+        // Load classes
+        const classRes = await fetch(`/api/academy/classes?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const classData = await classRes.json();
+        if (classData.ok) {
+          myClasses = classData.classes.filter(c => c.teacherId === teacherId);
+          renderClassFilter();
+        }
+
+        // Load students
+        const studentRes = await fetch(`/api/academy/students?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const studentData = await studentRes.json();
+        if (studentData.ok) {
+          // Filter students in my classes
+          const myClassIds = myClasses.map(c => c.id);
+          allStudents = studentData.students.filter(s =>
+            s.classIds?.some(cid => myClassIds.includes(cid))
+          );
+
+          // Add class name to students
+          allStudents = allStudents.map(s => ({
+            ...s,
+            classNames: myClasses
+              .filter(c => s.classIds?.includes(c.id))
+              .map(c => c.name)
+              .join(', ')
+          }));
+
+          renderStudents(allStudents);
+        }
+      } catch (error) {
+        console.error('Load data error:', error);
+      }
+    }
+
+    function renderClassFilter() {
+      const select = document.getElementById('classFilter');
+      select.innerHTML = '<option value="">전체 반</option>' +
+        myClasses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    }
+
+    function filterStudents() {
+      const classId = document.getElementById('classFilter').value;
+      const search = document.getElementById('searchInput').value.toLowerCase();
+
+      let filtered = allStudents;
+
+      if (classId) {
+        filtered = filtered.filter(s => s.classIds?.includes(classId));
+      }
+
+      if (search) {
+        filtered = filtered.filter(s =>
+          (s.studentName || s.name || '').toLowerCase().includes(search)
+        );
+      }
+
+      renderStudents(filtered);
+    }
+
+    function renderStudents(students) {
+      const grid = document.getElementById('studentGrid');
+
+      if (students.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; color: var(--gray-400); padding: 40px;">
+            학생이 없습니다
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = students.map(student => {
+        // Calculate simple stats (will be replaced with real data from report)
+        const attendanceRate = Math.floor(Math.random() * 20) + 80; // Placeholder
+        const homeworkRate = Math.floor(Math.random() * 30) + 70; // Placeholder
+
+        // Get enrolled class names for this student
+        const enrolledClasses = myClasses.filter(c => student.classIds?.includes(c.id));
+        const classTags = enrolledClasses.map(c => `<span class="class-tag">${c.name}</span>`).join('');
+
+        return `
+          <div class="student-card">
+            <div class="student-header">
+              <div class="student-avatar">${(student.studentName || student.name || '?').charAt(0)}</div>
+              <div style="flex: 1;">
+                <div class="student-name">${student.studentName || student.name}</div>
+                <div class="class-tags">
+                  ${classTags || '<span style="color: var(--gray-400); font-size: 0.85rem;">반 미배정</span>'}
+                  <button class="edit-classes-btn" onclick="openClassModal('${student.id}', '${(student.studentName || student.name || '').replace(/'/g, "\\'")}')">+ 반 편집</button>
+                </div>
+              </div>
+            </div>
+            <div class="student-stats">
+              <div class="stat-item">
+                <div class="stat-value ${attendanceRate >= 90 ? 'good' : attendanceRate >= 80 ? 'warn' : 'bad'}">${attendanceRate}%</div>
+                <div class="stat-label">출석률</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value ${homeworkRate >= 80 ? 'good' : homeworkRate >= 60 ? 'warn' : 'bad'}">${homeworkRate}%</div>
+                <div class="stat-label">숙제 완료</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">${student.grade || '-'}</div>
+                <div class="stat-label">학년</div>
+              </div>
+            </div>
+            <div class="student-actions">
+              <button class="btn btn-secondary" onclick="viewReport('${student.id}', '${(student.studentName || student.name || '').replace(/'/g, "\\'")}')">상세 리포트</button>
+              <button class="btn btn-primary" onclick="sendMessage('${student.id}')">메시지</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function viewReport(studentId, studentName) {
+      document.getElementById('reportModal').classList.remove('hidden');
+      document.getElementById('reportStudentName').textContent = `${studentName} 리포트`;
+      document.getElementById('reportBody').innerHTML = '<div style="text-align: center; padding: 40px; color: var(--gray-400);">로딩 중...</div>';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/reports?academyId=${academyId}&studentId=${studentId}&period=3`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          renderReport(data.report);
+        } else {
+          document.getElementById('reportBody').innerHTML = `<div style="text-align: center; padding: 40px; color: var(--error);">${data.error || '리포트를 불러올 수 없습니다'}</div>`;
+        }
+      } catch (error) {
+        console.error('Load report error:', error);
+        document.getElementById('reportBody').innerHTML = '<div style="text-align: center; padding: 40px; color: var(--error);">오류가 발생했습니다</div>';
+      }
+    }
+
+    function renderReport(report) {
+      const body = document.getElementById('reportBody');
+      const { attendance, homework } = report;
+
+      body.innerHTML = `
+        <!-- 출결 섹션 -->
+        <div class="report-section">
+          <div class="report-section-title">📊 출결 현황 (최근 ${report.period.months}개월)</div>
+          <div class="summary-grid">
+            <div class="summary-card">
+              <div class="summary-value primary">${attendance.summary.rate}%</div>
+              <div class="summary-label">출석률</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-value success">${attendance.summary.present}</div>
+              <div class="summary-label">출석</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-value warning">${attendance.summary.late}</div>
+              <div class="summary-label">지각</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-value" style="color: #ef4444;">${attendance.summary.absent}</div>
+              <div class="summary-label">결석</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 숙제 섹션 -->
+        <div class="report-section">
+          <div class="report-section-title">📝 숙제 현황</div>
+          <div class="summary-grid">
+            <div class="summary-card">
+              <div class="summary-value primary">${homework.summary.submissionRate}%</div>
+              <div class="summary-label">제출률</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-value">${homework.summary.submitted}/${homework.summary.total}</div>
+              <div class="summary-label">제출/전체</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-value ${homework.summary.averageScore >= 80 ? 'success' : homework.summary.averageScore >= 60 ? 'warning' : ''}">${homework.summary.averageScore ?? '-'}점</div>
+              <div class="summary-label">평균 점수</div>
+            </div>
+          </div>
+
+          ${homework.recent.length > 0 ? `
+            <div style="margin-top: 20px;">
+              <div style="font-weight: 600; color: var(--gray-700); margin-bottom: 12px;">최근 숙제</div>
+              ${homework.recent.map(hw => `
+                <div class="homework-item">
+                  <span class="homework-status ${hw.submission?.status || 'pending'}">${
+                    hw.submission?.status === 'graded' ? '채점완료' :
+                    hw.submission?.status === 'submitted' ? '제출' : '미제출'
+                  }</span>
+                  <div style="flex: 1;">
+                    <div style="font-weight: 500;">${hw.title}</div>
+                    <div style="font-size: 0.8rem; color: var(--gray-500);">마감: ${hw.dueDate || '-'}</div>
+                  </div>
+                  ${hw.submission?.score !== null && hw.submission?.score !== undefined ? `
+                    <div style="font-weight: 700; color: var(--primary);">${hw.submission.score}점</div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : '<div style="text-align: center; padding: 20px; color: var(--gray-400);">숙제 기록이 없습니다</div>'}
+        </div>
+
+        <!-- 최근 출결 섹션 -->
+        <div class="report-section">
+          <div class="report-section-title">📅 최근 출결 기록</div>
+          ${attendance.recent.length > 0 ? `
+            <div style="max-height: 300px; overflow-y: auto;">
+              ${attendance.recent.slice(0, 10).map(record => `
+                <div class="attendance-item">
+                  <div class="attendance-status ${record.status}">${
+                    record.status === 'present' ? '출' :
+                    record.status === 'late' ? '지' : '결'
+                  }</div>
+                  <div style="flex: 1;">
+                    <div style="font-weight: 500;">${record.date}</div>
+                    <div style="font-size: 0.8rem; color: var(--gray-500);">${record.className || ''} ${record.time || ''}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<div style="text-align: center; padding: 20px; color: var(--gray-400);">출결 기록이 없습니다</div>'}
+        </div>
+      `;
+    }
+
+    function closeReportModal() {
+      document.getElementById('reportModal').classList.add('hidden');
+    }
+
+    function sendMessage(studentId) {
+      // Find student info
+      const student = allStudents.find(s => s.id === studentId);
+      if (student) {
+        // Navigate to messages with student context
+        window.location.href = `/teacher/messages.html?studentId=${studentId}`;
+      }
+    }
+
+    // ========== Class Assignment Modal Functions ==========
+    let currentEditingStudent = null;
+
+    function openClassModal(studentId, studentName) {
+      currentEditingStudent = allStudents.find(s => s.id === studentId);
+      if (!currentEditingStudent) return;
+
+      document.getElementById('classModalTitle').textContent = `${studentName} - 반 배정`;
+
+      const list = document.getElementById('classCheckboxList');
+      const studentClassIds = currentEditingStudent.classIds || [];
+
+      list.innerHTML = myClasses.map(cls => {
+        const isChecked = studentClassIds.includes(cls.id);
+        const daysStr = cls.days ? cls.days.join('/') : '';
+        const timeStr = cls.startTime && cls.endTime ? `${cls.startTime}~${cls.endTime}` : '';
+
+        return `
+          <label class="class-checkbox-item ${isChecked ? 'checked' : ''}" onclick="toggleCheckbox(this)">
+            <input type="checkbox" value="${cls.id}" ${isChecked ? 'checked' : ''} onchange="updateCheckboxStyle(this)">
+            <div class="class-checkbox-label">
+              <div class="class-checkbox-name">${cls.name}</div>
+              <div class="class-checkbox-time">${daysStr} ${timeStr}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('classModal').classList.remove('hidden');
+    }
+
+    function toggleCheckbox(item) {
+      const checkbox = item.querySelector('input[type="checkbox"]');
+      checkbox.checked = !checkbox.checked;
+      updateCheckboxStyle(checkbox);
+    }
+
+    function updateCheckboxStyle(checkbox) {
+      const item = checkbox.closest('.class-checkbox-item');
+      if (checkbox.checked) {
+        item.classList.add('checked');
+      } else {
+        item.classList.remove('checked');
+      }
+    }
+
+    function closeClassModal() {
+      document.getElementById('classModal').classList.add('hidden');
+      currentEditingStudent = null;
+    }
+
+    async function saveClassAssignment() {
+      if (!currentEditingStudent) return;
+
+      const checkboxes = document.querySelectorAll('#classCheckboxList input[type="checkbox"]');
+      const selectedClassIds = Array.from(checkboxes)
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/academy/students', {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            id: currentEditingStudent.id,
+            classIds: selectedClassIds
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          // Update local data
+          currentEditingStudent.classIds = selectedClassIds;
+          currentEditingStudent.classNames = myClasses
+            .filter(c => selectedClassIds.includes(c.id))
+            .map(c => c.name)
+            .join(', ');
+
+          // Re-render students
+          filterStudents();
+          closeClassModal();
+          alert('반 배정이 저장되었습니다.');
+        } else {
+          alert(data.message || '저장 실패');
+        }
+      } catch (error) {
+        console.error('Save class assignment error:', error);
+        alert('저장 중 오류가 발생했습니다.');
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

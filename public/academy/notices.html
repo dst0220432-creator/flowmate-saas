@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>공지/SMS - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #667eea;
+      --primary-dark: #5a67d8;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --info: #3b82f6;
+    }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+      line-height: 1.6;
+    }
+    .header {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-600);
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+    }
+    .back-btn:hover { background: var(--gray-100); }
+    .page-title-header {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--gray-100);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      background: transparent;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .tab.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .toolbar-left { display: flex; gap: 12px; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #059669; }
+    .btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+    .btn-secondary:hover { background: var(--gray-200); }
+    .btn-danger { background: var(--error); color: white; }
+    .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+    }
+    .notice-list { display: flex; flex-direction: column; }
+    .notice-item {
+      display: flex;
+      align-items: flex-start;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      gap: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .notice-item:hover { background: var(--gray-50); }
+    .notice-item:last-child { border-bottom: none; }
+    .notice-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      flex-shrink: 0;
+    }
+    .notice-content { flex: 1; min-width: 0; }
+    .notice-title {
+      font-weight: 600;
+      color: var(--gray-900);
+      font-size: 1rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .notice-preview {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 8px;
+    }
+    .notice-meta {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-error { background: #fee2e2; color: #991b1b; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--gray-200);
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .stat-value.success { color: var(--success); }
+    .stat-value.error { color: var(--error); }
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--gray-500);
+    }
+    .empty-state-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+    .loading-page {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(20px);
+      transition: transform 0.2s;
+    }
+    .modal-overlay.active .modal { transform: translateY(0); }
+    .modal-header {
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-400);
+      border-radius: 8px;
+    }
+    .modal-close:hover { background: var(--gray-100); }
+    .modal-body { padding: 24px; }
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+    .form-hint {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      font-weight: 400;
+      margin-left: 8px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .form-textarea { resize: vertical; min-height: 120px; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .checkbox-item:hover { background: var(--gray-100); }
+    .checkbox-item.selected {
+      background: rgba(102, 126, 234, 0.1);
+      border-color: var(--primary);
+    }
+    .checkbox-item input { display: none; }
+    .checkbox-label { font-size: 0.9rem; color: var(--gray-700); }
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .radio-item {
+      flex: 1;
+      min-width: 100px;
+      padding: 12px 16px;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      background: white;
+    }
+    .radio-item:hover { background: var(--gray-50); }
+    .radio-item.selected {
+      background: rgba(102, 126, 234, 0.1);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .radio-item input { display: none; }
+    .modal-footer {
+      padding: 0 24px 24px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .char-count {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      margin-top: 4px;
+    }
+    .char-count.warning { color: var(--warning); }
+    .char-count.error { color: var(--error); }
+    .sms-preview {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .sms-preview-title {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-bottom: 8px;
+    }
+    .sms-preview-content {
+      font-size: 0.9rem;
+      color: var(--gray-800);
+      white-space: pre-wrap;
+    }
+    .recipient-count {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--info);
+      color: white;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+    .recipient-count svg {
+      flex-shrink: 0;
+    }
+    .loading { text-align: center; padding: 40px; color: var(--gray-500); }
+
+    /* Layout & Sidebar */
+    .app-layout { display: flex; min-height: calc(100vh - 60px); }
+    .sidebar { width: 260px; background: white; border-right: 1px solid var(--gray-200); padding: 24px 0; position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; flex-shrink: 0; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 98; }
+    .nav-section { padding: 12px 24px 8px; font-size: 0.75rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px; }
+    .nav-section:first-child { margin-top: 0; }
+    .nav-link { display: flex; align-items: center; gap: 12px; padding: 14px 24px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: all 0.2s; }
+    .nav-link:hover { background: var(--gray-50); color: var(--gray-900); }
+    .nav-link.active { background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); color: var(--primary); border-right: 3px solid var(--primary); }
+    .menu-toggle { display: none; background: none; border: none; padding: 8px; cursor: pointer; color: var(--gray-600); }
+    .page-content { flex: 1; padding: 24px; max-width: 1200px; min-width: 0; }
+
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .sidebar { position: fixed; left: -280px; top: 60px; height: calc(100vh - 60px); z-index: 99; transition: left 0.3s ease; width: 280px; }
+      .sidebar.active { left: 0; }
+      .sidebar-overlay.active { display: block; }
+      .page-content { padding: 16px; }
+      .container { padding: 16px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .tabs { flex-direction: column; }
+      .tab { text-align: center; }
+      .notice-item { padding: 16px; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <header class="header">
+    <div class="header-left">
+      <button class="menu-toggle" id="menuToggle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <h1 class="page-title-header">공지/SMS 관리</h1>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-section">메인</div>
+      <a href="/academy/" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        대시보드
+      </a>
+
+      <div class="nav-section">학원 관리</div>
+      <a href="/academy/students.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        학생 관리
+      </a>
+      <a href="/academy/classes.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        반 관리
+      </a>
+      <a href="/academy/staff.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="16" cy="4" r="3"/></svg>
+        강사 관리
+      </a>
+      <a href="/academy/notices.html" class="nav-link active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        공지사항
+      </a>
+
+      <div class="nav-section">출결 관리</div>
+      <a href="/academy/attendance.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        출석부
+      </a>
+      <a href="/academy/tablet.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+        태블릿 출결
+      </a>
+
+      <div class="nav-section">수강료</div>
+      <a href="/academy/tuition.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        수강료 관리
+      </a>
+      <a href="/academy/payments.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        결제 내역
+      </a>
+
+      <div class="nav-section">AI 도구</div>
+      <a href="/academy/ai/variants.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        변형문제 생성
+      </a>
+      <a href="/academy/ai/grammar.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        문법 첨삭
+      </a>
+      <a href="/academy/ai/sentence-analyzer.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        문장 분석
+      </a>
+      <a href="/academy/ai/leveltest.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        레벨테스트
+      </a>
+      <a href="/academy/ai/monthly-report.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        월간 리포트
+      </a>
+      <a href="/academy/ai/report.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        학생 리포트
+      </a>
+
+      <div class="nav-section">설정</div>
+      <a href="/academy/settings.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        학원 설정
+      </a>
+      <a href="#" class="nav-link" id="logoutBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        로그아웃
+      </a>
+    </aside>
+
+    <main class="page-content">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('notices')">공지사항</button>
+      <button class="tab" onclick="showTab('sms')">SMS 발송</button>
+    </div>
+
+    <!-- 공지사항 탭 -->
+    <div class="tab-content active" id="noticesTab">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span id="noticeCount" style="color: var(--gray-500); font-size: 0.9rem;">총 0건</span>
+        </div>
+        <button class="btn btn-primary" onclick="showAddNoticeModal()">+ 공지 작성</button>
+      </div>
+
+      <div class="card">
+        <div class="notice-list" id="noticeList">
+          <div class="loading">로딩 중...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SMS 발송 탭 -->
+    <div class="tab-content" id="smsTab">
+      <div class="stats-row" id="smsStats">
+        <div class="stat-card">
+          <div class="stat-label">이번 달 발송</div>
+          <div class="stat-value" id="smsSentCount">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">성공</div>
+          <div class="stat-value success" id="smsSuccessCount">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">실패</div>
+          <div class="stat-value error" id="smsFailCount">-</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span style="color: var(--gray-500); font-size: 0.9rem;">SMS로 학부모님께 빠르게 알림을 보내세요</span>
+        </div>
+        <button class="btn btn-success" onclick="showSendSmsModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+          </svg>
+          SMS 발송
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="notice-list" id="smsLogList">
+          <div class="loading">로딩 중...</div>
+        </div>
+      </div>
+    </div>
+    </main>
+  </div>
+
+  <!-- 공지 작성 모달 -->
+  <div class="modal-overlay" id="addNoticeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">공지 작성</h2>
+        <button class="modal-close" onclick="hideAddNoticeModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="addNoticeForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">제목 *</label>
+            <input type="text" class="form-input" name="title" required placeholder="공지 제목을 입력하세요">
+          </div>
+          <div class="form-group">
+            <label class="form-label">내용 *</label>
+            <textarea class="form-textarea" name="content" required rows="6" placeholder="공지 내용을 입력하세요"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">발송 대상</label>
+            <div class="radio-group" id="noticeTargetType">
+              <label class="radio-item selected" onclick="selectRadio(this, 'noticeTargetType')">
+                <input type="radio" name="targetType" value="all" checked>
+                전체
+              </label>
+              <label class="radio-item" onclick="selectRadio(this, 'noticeTargetType')">
+                <input type="radio" name="targetType" value="class">
+                특정 반
+              </label>
+            </div>
+          </div>
+          <div class="form-group" id="noticeClassSelectGroup" style="display: none;">
+            <label class="form-label">반 선택</label>
+            <div class="checkbox-group" id="noticeClassCheckboxes">
+              <!-- 동적으로 채워짐 -->
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">옵션</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item selected" id="allowCommentsOption" onclick="toggleCheckboxItem(this)">
+                <input type="checkbox" name="allowComments" checked style="display:none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>댓글 허용</span>
+              </label>
+              <label class="checkbox-item" id="isPinnedOption" onclick="toggleCheckboxItem(this)">
+                <input type="checkbox" name="isPinned" style="display:none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                </svg>
+                <span>상단 고정</span>
+              </label>
+              <label class="checkbox-item" id="sendNotificationOption" onclick="toggleCheckboxItem(this)">
+                <input type="checkbox" name="sendNotification" checked style="display:none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span>알림 발송</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="hideAddNoticeModal()">취소</button>
+          <button type="submit" class="btn btn-primary">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 공지 상세 모달 -->
+  <div class="modal-overlay" id="noticeDetailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">공지 상세</h2>
+        <button class="modal-close" onclick="hideNoticeDetailModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="noticeDetailContent">
+        <!-- 동적으로 채워짐 -->
+      </div>
+      <div class="modal-footer" id="noticeDetailFooter">
+        <!-- 동적으로 채워짐 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SMS 발송 모달 -->
+  <div class="modal-overlay" id="sendSmsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">SMS 발송</h2>
+        <button class="modal-close" onclick="hideSendSmsModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="sendSmsForm">
+        <div class="modal-body">
+          <div class="recipient-count" id="recipientInfo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span>발송 대상: <strong id="recipientCount">0</strong>명</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">발송 대상</label>
+            <div class="radio-group" id="smsTargetType">
+              <label class="radio-item selected" onclick="selectSmsTarget(this, 'all')">
+                <input type="radio" name="smsTargetType" value="all" checked>
+                전체
+              </label>
+              <label class="radio-item" onclick="selectSmsTarget(this, 'class')">
+                <input type="radio" name="smsTargetType" value="class">
+                특정 반
+              </label>
+            </div>
+          </div>
+          <div class="form-group" id="smsClassSelectGroup" style="display: none;">
+            <label class="form-label">반 선택</label>
+            <div class="checkbox-group" id="smsClassCheckboxes">
+              <!-- 동적으로 채워짐 -->
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">메시지 내용 *<span class="form-hint">90자 이내 권장 (SMS), 초과 시 LMS</span></label>
+            <textarea class="form-textarea" name="message" id="smsMessage" required rows="4" placeholder="발송할 메시지를 입력하세요" oninput="updateCharCount()"></textarea>
+            <div class="char-count" id="smsCharCount">0 / 90자</div>
+          </div>
+          <div class="sms-preview">
+            <div class="sms-preview-title">미리보기</div>
+            <div class="sms-preview-content" id="smsPreviewContent">[학원명] 메시지 내용</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="hideSendSmsModal()">취소</button>
+          <button type="submit" class="btn btn-success" id="sendSmsBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
+            발송
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    // Sidebar toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      sidebarOverlay.classList.toggle('active');
+    });
+
+    sidebarOverlay.addEventListener('click', () => {
+      sidebar.classList.remove('active');
+      sidebarOverlay.classList.remove('active');
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    let academyId = null;
+    let academyName = '';
+    let notices = [];
+    let classes = [];
+    let classMap = {};
+    let totalStudentCount = 0;
+    let classStudentCounts = {};
+
+    async function checkAuth() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+      if (!['academy_admin', 'superadmin'].includes(savedUser.type)) {
+        alert('관리자만 접근할 수 있습니다.');
+        window.location.href = '/academy/';
+        return;
+      }
+      academyId = savedAcademy.id;
+      academyName = savedAcademy.name || '학원';
+      document.getElementById('loadingPage').style.display = 'none';
+      await loadClasses();
+      await loadStudentCounts();
+      await loadNotices();
+    }
+
+    function showTab(tabName) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+      if (tabName === 'notices') {
+        document.querySelector('.tab:nth-child(1)').classList.add('active');
+        document.getElementById('noticesTab').classList.add('active');
+      } else {
+        document.querySelector('.tab:nth-child(2)').classList.add('active');
+        document.getElementById('smsTab').classList.add('active');
+        loadSmsLogs();
+      }
+    }
+
+    async function loadClasses() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/classes?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          classes = data.classes || [];
+          classMap = {};
+          classes.forEach(c => { classMap[c.id] = c.name; });
+          renderClassCheckboxes();
+        }
+      } catch (error) {
+        console.error('Load classes error:', error);
+      }
+    }
+
+    async function loadStudentCounts() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/students?academyId=${academyId}&status=active`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const students = data.students || [];
+          totalStudentCount = students.length;
+          classStudentCounts = {};
+          students.forEach(s => {
+            (s.classIds || []).forEach(cid => {
+              classStudentCounts[cid] = (classStudentCounts[cid] || 0) + 1;
+            });
+          });
+          document.getElementById('recipientCount').textContent = totalStudentCount;
+        }
+      } catch (error) {
+        console.error('Load student counts error:', error);
+      }
+    }
+
+    function renderClassCheckboxes() {
+      const html = classes.map(c => `
+        <label class="checkbox-item" onclick="toggleCheckbox(this)">
+          <input type="checkbox" name="classIds" value="${c.id}">
+          <span class="checkbox-label">${c.name}</span>
+        </label>
+      `).join('');
+      document.getElementById('noticeClassCheckboxes').innerHTML = html;
+      document.getElementById('smsClassCheckboxes').innerHTML = html;
+    }
+
+    function toggleCheckbox(el) {
+      el.classList.toggle('selected');
+      const checkbox = el.querySelector('input[type="checkbox"]');
+      checkbox.checked = !checkbox.checked;
+      updateRecipientCount();
+    }
+
+    function selectRadio(el, groupId) {
+      document.querySelectorAll(`#${groupId} .radio-item`).forEach(r => r.classList.remove('selected'));
+      el.classList.add('selected');
+      el.querySelector('input').checked = true;
+
+      const value = el.querySelector('input').value;
+      const classGroupId = groupId === 'noticeTargetType' ? 'noticeClassSelectGroup' : 'smsClassSelectGroup';
+      document.getElementById(classGroupId).style.display = value === 'class' ? 'block' : 'none';
+
+      if (groupId === 'smsTargetType') {
+        updateRecipientCount();
+      }
+    }
+
+    function selectSmsTarget(el, value) {
+      document.querySelectorAll('#smsTargetType .radio-item').forEach(r => r.classList.remove('selected'));
+      el.classList.add('selected');
+      el.querySelector('input').checked = true;
+      document.getElementById('smsClassSelectGroup').style.display = value === 'class' ? 'block' : 'none';
+      updateRecipientCount();
+    }
+
+    function updateRecipientCount() {
+      const targetType = document.querySelector('#smsTargetType input:checked')?.value || 'all';
+      let count = 0;
+
+      if (targetType === 'all') {
+        count = totalStudentCount;
+      } else {
+        const selectedClasses = Array.from(document.querySelectorAll('#smsClassCheckboxes input:checked')).map(c => c.value);
+        const countedParents = new Set();
+        // 중복 제거를 위해 실제로는 서버에서 계산해야 하지만, 여기서는 대략적인 수치 표시
+        selectedClasses.forEach(cid => {
+          count += classStudentCounts[cid] || 0;
+        });
+      }
+
+      document.getElementById('recipientCount').textContent = count;
+    }
+
+    function updateCharCount() {
+      const message = document.getElementById('smsMessage').value;
+      const count = message.length;
+      const countEl = document.getElementById('smsCharCount');
+      countEl.textContent = `${count} / 90자`;
+      countEl.className = 'char-count';
+      if (count > 90) {
+        countEl.textContent += ' (LMS)';
+        countEl.classList.add('warning');
+      }
+      if (count > 2000) {
+        countEl.classList.add('error');
+      }
+
+      // 미리보기 업데이트
+      document.getElementById('smsPreviewContent').textContent = `[${academyName}] ${message || '메시지 내용'}`;
+    }
+
+    async function loadNotices() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/notices?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          notices = data.notices || [];
+          renderNotices();
+        }
+      } catch (error) {
+        console.error('Load notices error:', error);
+        document.getElementById('noticeList').innerHTML = '<div class="empty-state"><div class="empty-state-title">데이터를 불러오는데 실패했습니다</div></div>';
+      }
+    }
+
+    function renderNotices() {
+      const list = document.getElementById('noticeList');
+      document.getElementById('noticeCount').textContent = `총 ${notices.length}건`;
+
+      if (notices.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-title">등록된 공지가 없습니다</div>
+            <p>'공지 작성' 버튼을 눌러 첫 공지를 작성하세요</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = notices.map(n => {
+        const date = n.createdAt ? new Date(n.createdAt).toLocaleDateString('ko-KR') : '-';
+        const targetText = n.targetType === 'all' ? '전체' :
+          (n.targetClassIds || []).map(id => classMap[id] || '').filter(Boolean).join(', ') || '특정 반';
+        return `
+          <div class="notice-item" onclick="showNoticeDetail('${n.id}')">
+            <div class="notice-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div class="notice-content">
+              <div class="notice-title">
+                ${n.title}
+                ${n.sendSms ? '<span class="badge badge-info">SMS</span>' : ''}
+              </div>
+              <div class="notice-preview">${n.content}</div>
+              <div class="notice-meta">
+                <span>${date}</span>
+                <span>대상: ${targetText}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadSmsLogs() {
+      // SMS 로그는 별도 API가 필요하지만, 현재는 더미 데이터 표시
+      document.getElementById('smsSentCount').textContent = '-';
+      document.getElementById('smsSuccessCount').textContent = '-';
+      document.getElementById('smsFailCount').textContent = '-';
+
+      document.getElementById('smsLogList').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-title">발송 내역이 없습니다</div>
+          <p>'SMS 발송' 버튼을 눌러 메시지를 보내세요</p>
+        </div>
+      `;
+    }
+
+    function showAddNoticeModal() {
+      document.getElementById('addNoticeModal').classList.add('active');
+      // 초기화
+      document.querySelectorAll('#noticeTargetType .radio-item').forEach((r, i) => {
+        r.classList.toggle('selected', i === 0);
+        r.querySelector('input').checked = i === 0;
+      });
+      document.getElementById('noticeClassSelectGroup').style.display = 'none';
+      document.querySelectorAll('#noticeClassCheckboxes .checkbox-item').forEach(c => {
+        c.classList.remove('selected');
+        c.querySelector('input').checked = false;
+      });
+    }
+
+    function hideAddNoticeModal() {
+      document.getElementById('addNoticeModal').classList.remove('active');
+      document.getElementById('addNoticeForm').reset();
+    }
+
+    async function showNoticeDetail(noticeId) {
+      const notice = notices.find(n => n.id === noticeId);
+      if (!notice) return;
+
+      const date = notice.createdAt ? new Date(notice.createdAt).toLocaleString('ko-KR') : '-';
+      const targetText = notice.targetType === 'all' ? '전체' :
+        (notice.targetClassIds || []).map(id => classMap[id] || '').filter(Boolean).join(', ') || '특정 반';
+
+      // 댓글 포함하여 상세 조회
+      let comments = [];
+      let noticeDetail = notice;
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/notices?academyId=${academyId}&id=${noticeId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          noticeDetail = data.notice;
+          comments = data.comments || [];
+        }
+      } catch (e) {
+        console.error('Load notice detail error:', e);
+      }
+
+      const allowComments = noticeDetail.allowComments !== false;
+      const isPinned = noticeDetail.isPinned || false;
+
+      // 댓글 HTML 생성
+      const commentsHtml = comments.length > 0 ? comments.map(c => {
+        const cDate = c.createdAt ? new Date(c.createdAt).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        const authorTypeLabel = c.authorType === 'parent' ? '학부모' : c.authorType === 'student' ? '학생' : '관리자';
+        return `
+          <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--gray-100);">
+            <div style="width: 36px; height: 36px; background: var(--gray-200); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--gray-600); flex-shrink: 0;">${(c.authorName || '?').charAt(0)}</div>
+            <div style="flex: 1; min-width: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <span style="font-weight: 600; color: var(--gray-800);">${c.authorName || '익명'} <span style="font-size: 0.75rem; color: var(--gray-400);">${authorTypeLabel}</span></span>
+                <span style="font-size: 0.8rem; color: var(--gray-400);">${cDate}</span>
+              </div>
+              <div style="color: var(--gray-600); font-size: 0.95rem;">${c.content}</div>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div style="text-align: center; color: var(--gray-400); padding: 20px;">댓글이 없습니다</div>';
+
+      document.getElementById('noticeDetailContent').innerHTML = `
+        <div style="margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+            ${isPinned ? '<span style="background: var(--warning); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px;">고정</span>' : ''}
+            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--gray-900);">${noticeDetail.title}</h3>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--gray-500);">
+            ${date} | 대상: ${targetText} | 댓글 ${allowComments ? '허용' : '비허용'}
+          </div>
+        </div>
+        <div style="white-space: pre-wrap; color: var(--gray-700); line-height: 1.8; padding-bottom: 20px; border-bottom: 1px solid var(--gray-200);">
+${noticeDetail.content}
+        </div>
+        <div style="margin-top: 20px;">
+          <div style="font-weight: 600; color: var(--gray-800); margin-bottom: 12px;">댓글 (${comments.length})</div>
+          <div id="commentsContainer">${commentsHtml}</div>
+        </div>
+      `;
+
+      document.getElementById('noticeDetailFooter').innerHTML = `
+        <button class="btn btn-secondary btn-sm" onclick="toggleNoticeComments('${noticeId}', ${allowComments})">${allowComments ? '댓글 비허용' : '댓글 허용'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteNotice('${noticeId}')">삭제</button>
+        <button class="btn btn-secondary" onclick="hideNoticeDetailModal()">닫기</button>
+      `;
+
+      document.getElementById('noticeDetailModal').classList.add('active');
+    }
+
+    async function toggleNoticeComments(noticeId, currentState) {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/notices?academyId=${academyId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ id: noticeId, allowComments: !currentState })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          loadNotices();
+          showNoticeDetail(noticeId);
+        }
+      } catch (e) {
+        console.error('Toggle comments error:', e);
+      }
+    }
+    window.toggleNoticeComments = toggleNoticeComments;
+
+    function hideNoticeDetailModal() {
+      document.getElementById('noticeDetailModal').classList.remove('active');
+    }
+
+    async function deleteNotice(noticeId) {
+      if (!confirm('이 공지를 삭제하시겠습니까?')) return;
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/notices?academyId=${academyId}&id=${noticeId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          hideNoticeDetailModal();
+          loadNotices();
+          alert('공지가 삭제되었습니다.');
+        } else {
+          alert(data.message || '삭제에 실패했습니다.');
+        }
+      } catch (error) {
+        console.error('Delete notice error:', error);
+        alert('삭제 중 오류가 발생했습니다.');
+      }
+    }
+
+    function showSendSmsModal() {
+      document.getElementById('sendSmsModal').classList.add('active');
+      // 초기화
+      document.querySelectorAll('#smsTargetType .radio-item').forEach((r, i) => {
+        r.classList.toggle('selected', i === 0);
+        r.querySelector('input').checked = i === 0;
+      });
+      document.getElementById('smsClassSelectGroup').style.display = 'none';
+      document.querySelectorAll('#smsClassCheckboxes .checkbox-item').forEach(c => {
+        c.classList.remove('selected');
+        c.querySelector('input').checked = false;
+      });
+      document.getElementById('smsMessage').value = '';
+      updateCharCount();
+      updateRecipientCount();
+    }
+
+    function hideSendSmsModal() {
+      document.getElementById('sendSmsModal').classList.remove('active');
+      document.getElementById('sendSmsForm').reset();
+    }
+
+    // 체크박스 아이템 토글
+    function toggleCheckboxItem(el) {
+      el.classList.toggle('selected');
+      const checkbox = el.querySelector('input[type="checkbox"]');
+      if (checkbox) checkbox.checked = el.classList.contains('selected');
+    }
+    window.toggleCheckboxItem = toggleCheckboxItem;
+
+    // 공지 등록
+    document.getElementById('addNoticeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+
+      const targetType = formData.get('targetType');
+      const targetClassIds = targetType === 'class'
+        ? Array.from(document.querySelectorAll('#noticeClassCheckboxes input:checked')).map(c => c.value)
+        : [];
+
+      if (targetType === 'class' && targetClassIds.length === 0) {
+        alert('반을 선택해주세요.');
+        return;
+      }
+
+      // 옵션 값 가져오기
+      const allowComments = document.getElementById('allowCommentsOption').classList.contains('selected');
+      const isPinned = document.getElementById('isPinnedOption').classList.contains('selected');
+      const sendNotification = document.getElementById('sendNotificationOption')?.classList.contains('selected') ?? true;
+
+      const body = {
+        title: formData.get('title'),
+        content: formData.get('content'),
+        targetType,
+        targetClassIds,
+        allowComments,
+        isPinned
+      };
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/notices?academyId=${academyId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          hideAddNoticeModal();
+          loadNotices();
+          const msg = data.notificationCount > 0
+            ? `공지가 등록되었습니다. ${data.notificationCount}명에게 알림이 발송됩니다.`
+            : '공지가 등록되었습니다.';
+          alert(msg);
+        } else {
+          alert(data.message || '등록에 실패했습니다.');
+        }
+      } catch (error) {
+        console.error('Add notice error:', error);
+        alert('등록 중 오류가 발생했습니다.');
+      }
+    });
+
+    // SMS 발송
+    document.getElementById('sendSmsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+
+      const targetType = document.querySelector('#smsTargetType input:checked')?.value || 'all';
+      const targetClassIds = targetType === 'class'
+        ? Array.from(document.querySelectorAll('#smsClassCheckboxes input:checked')).map(c => c.value)
+        : [];
+
+      if (targetType === 'class' && targetClassIds.length === 0) {
+        alert('반을 선택해주세요.');
+        return;
+      }
+
+      const message = document.getElementById('smsMessage').value;
+      if (!message.trim()) {
+        alert('메시지를 입력해주세요.');
+        return;
+      }
+
+      const recipientCount = document.getElementById('recipientCount').textContent;
+      if (!confirm(`${recipientCount}명에게 SMS를 발송하시겠습니까?`)) return;
+
+      const btn = document.getElementById('sendSmsBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" style="width: 18px; height: 18px;"></span> 발송 중...';
+
+      const body = {
+        message,
+        targetType,
+        targetClassIds
+      };
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/sms?academyId=${academyId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          hideSendSmsModal();
+          alert(data.message || `${data.successCount}건 발송 완료`);
+          loadSmsLogs();
+        } else {
+          alert(data.message || '발송에 실패했습니다.');
+        }
+      } catch (error) {
+        console.error('Send SMS error:', error);
+        alert('발송 중 오류가 발생했습니다.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+          </svg>
+          발송
+        `;
+      }
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>

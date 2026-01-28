@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>학원 설정 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #667eea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+      line-height: 1.6;
+    }
+    .header {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-600);
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+    }
+    .back-btn:hover { background: var(--gray-100); }
+    .page-title-header {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .btn-secondary {
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: white;
+    }
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+    }
+    .card-body {
+      padding: 24px;
+    }
+    .form-group {
+      margin-bottom: 24px;
+    }
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+    .form-hint {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .form-input:disabled {
+      background: var(--gray-100);
+      color: var(--gray-500);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .setting-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .setting-item:first-child {
+      padding-top: 0;
+    }
+    .setting-info {
+      flex: 1;
+    }
+    .setting-title {
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-bottom: 4px;
+    }
+    .setting-desc {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+    .toggle {
+      position: relative;
+      width: 52px;
+      height: 28px;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--gray-300);
+      border-radius: 28px;
+      transition: 0.3s;
+    }
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    .toggle input:checked + .toggle-slider {
+      background: var(--primary);
+    }
+    .toggle input:checked + .toggle-slider:before {
+      transform: translateX(24px);
+    }
+    .loading-page {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      padding: 14px 24px;
+      background: var(--gray-900);
+      color: white;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 9999;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--error); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      transform: translateY(20px);
+      transition: transform 0.2s;
+    }
+    .modal-overlay.active .modal {
+      transform: translateY(0);
+    }
+    .modal-header {
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-400);
+      border-radius: 8px;
+    }
+    .modal-close:hover { background: var(--gray-100); }
+    .modal-body { padding: 24px; }
+    .modal-footer {
+      padding: 0 24px 24px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+    }
+    .input-with-btn .form-input {
+      flex: 1;
+    }
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: var(--gray-500);
+    }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .step.active .step-num {
+      background: var(--primary);
+      color: white;
+    }
+    .step-divider {
+      width: 30px;
+      height: 2px;
+      background: var(--gray-200);
+    }
+    .warning-box {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #92400e;
+    }
+
+    /* Logo Upload */
+    .logo-upload {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .logo-preview {
+      width: 200px;
+      height: 60px;
+      background: var(--gray-100);
+      border: 2px dashed var(--gray-300);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .logo-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .logo-placeholder {
+      color: var(--gray-400);
+      font-size: 0.85rem;
+    }
+    .logo-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Color Options */
+    .color-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .color-option {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .color-option:hover {
+      transform: scale(1.1);
+    }
+    .color-option.selected {
+      border-color: var(--gray-900);
+      box-shadow: 0 0 0 2px white inset;
+    }
+    .color-option.custom {
+      background: linear-gradient(45deg, #ff0000, #00ff00, #0000ff);
+      position: relative;
+      overflow: hidden;
+    }
+    .color-option.custom input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Layout Options */
+    .layout-options {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .layout-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border: 2px solid var(--gray-200);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 100px;
+    }
+    .layout-option:hover {
+      border-color: var(--gray-400);
+    }
+    .layout-option.selected {
+      border-color: var(--primary);
+      background: rgba(102, 126, 234, 0.05);
+    }
+    .layout-option span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--gray-600);
+    }
+    .layout-option.selected span {
+      color: var(--primary);
+    }
+    .layout-preview {
+      width: 80px;
+      height: 50px;
+      background: var(--gray-100);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .layout-preview::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background: var(--primary);
+    }
+    .default-layout::after {
+      content: '';
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 18px;
+      bottom: 6px;
+      background: var(--gray-200);
+      border-radius: 3px;
+    }
+    .minimal-layout::before {
+      height: 8px;
+    }
+    .minimal-layout::after {
+      content: '';
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 14px;
+      bottom: 8px;
+      background: var(--gray-200);
+      border-radius: 3px;
+    }
+    .classic-layout::before {
+      height: 16px;
+    }
+    .classic-layout::after {
+      content: '';
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 20px;
+      bottom: 4px;
+      background: var(--gray-200);
+      border-radius: 3px;
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 16px; }
+      .form-row { grid-template-columns: 1fr; }
+      .card-body { padding: 20px; }
+    }
+
+    /* Layout & Sidebar */
+    .app-layout { display: flex; min-height: calc(100vh - 60px); }
+    .sidebar { width: 260px; background: white; border-right: 1px solid var(--gray-200); padding: 24px 0; position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; flex-shrink: 0; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 98; }
+    .nav-section { padding: 12px 24px 8px; font-size: 0.75rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px; }
+    .nav-section:first-child { margin-top: 0; }
+    .nav-link { display: flex; align-items: center; gap: 12px; padding: 14px 24px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: all 0.2s; }
+    .nav-link:hover { background: var(--gray-50); color: var(--gray-900); }
+    .nav-link.active { background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); color: var(--primary); border-right: 3px solid var(--primary); }
+    .menu-toggle { display: none; background: none; border: none; padding: 8px; cursor: pointer; color: var(--gray-600); }
+    .page-content { flex: 1; padding: 24px; max-width: 800px; min-width: 0; }
+
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .sidebar { position: fixed; left: -280px; top: 60px; height: calc(100vh - 60px); z-index: 99; transition: left 0.3s ease; width: 280px; }
+      .sidebar.active { left: 0; }
+      .sidebar-overlay.active { display: block; }
+      .page-content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <header class="header">
+    <div class="header-left">
+      <button class="menu-toggle" id="menuToggle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <h1 class="page-title-header">학원 설정</h1>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="saveSettings()">저장</button>
+  </header>
+
+  <div class="app-layout">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-section">메인</div>
+      <a href="/academy/" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        대시보드
+      </a>
+
+      <div class="nav-section">학원 관리</div>
+      <a href="/academy/students.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        학생 관리
+      </a>
+      <a href="/academy/classes.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        반 관리
+      </a>
+      <a href="/academy/staff.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="16" cy="4" r="3"/></svg>
+        강사 관리
+      </a>
+      <a href="/academy/notices.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        공지사항
+      </a>
+
+      <div class="nav-section">출결 관리</div>
+      <a href="/academy/attendance.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        출석부
+      </a>
+      <a href="/academy/tablet.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+        태블릿 출결
+      </a>
+
+      <div class="nav-section">수강료</div>
+      <a href="/academy/tuition.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        수강료 관리
+      </a>
+      <a href="/academy/payments.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        결제 내역
+      </a>
+
+      <div class="nav-section">AI 도구</div>
+      <a href="/academy/ai/variants.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        변형문제 생성
+      </a>
+      <a href="/academy/ai/grammar.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        문법 첨삭
+      </a>
+      <a href="/academy/ai/sentence-analyzer.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        문장 분석
+      </a>
+      <a href="/academy/ai/leveltest.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        레벨테스트
+      </a>
+      <a href="/academy/ai/monthly-report.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        월간 리포트
+      </a>
+      <a href="/academy/ai/report.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        학생 리포트
+      </a>
+
+      <div class="nav-section">설정</div>
+      <a href="/academy/settings.html" class="nav-link active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        학원 설정
+      </a>
+      <a href="#" class="nav-link" id="sidebarLogoutBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        로그아웃
+      </a>
+    </aside>
+
+    <main class="page-content">
+    <!-- 브랜딩 설정 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">브랜딩</h2>
+        <p class="card-desc">학원 로고, 배너, 테마 색상을 설정합니다</p>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">로고 이미지</label>
+          <div class="logo-upload" id="logoUpload">
+            <div class="logo-preview" id="logoPreview">
+              <span class="logo-placeholder">로고 없음</span>
+            </div>
+            <div class="logo-actions">
+              <input type="file" id="logoInput" accept="image/*" style="display: none;" onchange="handleLogoUpload(event)">
+              <button class="btn btn-secondary btn-sm" onclick="document.getElementById('logoInput').click()">이미지 선택</button>
+              <button class="btn btn-secondary btn-sm" onclick="removeLogo()" id="removeLogoBtn" style="display: none;">삭제</button>
+            </div>
+            <p class="form-hint">권장 크기: 200x60px, PNG/JPG 형식</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">배너 이미지</label>
+          <div class="banner-upload" id="bannerUpload">
+            <div class="banner-preview" id="bannerPreview" style="width: 100%; height: 120px; background: var(--gray-100); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; overflow: hidden;">
+              <span class="banner-placeholder" style="color: var(--gray-400);">배너 없음</span>
+            </div>
+            <div class="banner-actions">
+              <input type="file" id="bannerInput" accept="image/*" style="display: none;" onchange="handleBannerUpload(event)">
+              <button class="btn btn-secondary btn-sm" onclick="document.getElementById('bannerInput').click()">이미지 선택</button>
+              <button class="btn btn-secondary btn-sm" onclick="removeBanner()" id="removeBannerBtn" style="display: none;">삭제</button>
+            </div>
+            <p class="form-hint">권장 크기: 1200x300px, PNG/JPG 형식 (학부모 앱 상단에 표시)</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">테마 색상</label>
+          <div class="color-options" id="colorOptions">
+            <div class="color-option selected" data-color="#667eea" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+            <div class="color-option" data-color="#10b981" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);"></div>
+            <div class="color-option" data-color="#f59e0b" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);"></div>
+            <div class="color-option" data-color="#ef4444" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);"></div>
+            <div class="color-option" data-color="#8b5cf6" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);"></div>
+            <div class="color-option" data-color="#06b6d4" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);"></div>
+            <div class="color-option" data-color="#ec4899" style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);"></div>
+            <div class="color-option custom" data-color="custom">
+              <input type="color" id="customColor" value="#667eea" onchange="selectCustomColor(this.value)">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">레이아웃 스타일</label>
+          <div class="layout-options" id="layoutOptions">
+            <div class="layout-option selected" data-layout="default">
+              <div class="layout-preview default-layout"></div>
+              <span>기본</span>
+            </div>
+            <div class="layout-option" data-layout="minimal">
+              <div class="layout-preview minimal-layout"></div>
+              <span>미니멀</span>
+            </div>
+            <div class="layout-option" data-layout="classic">
+              <div class="layout-preview classic-layout"></div>
+              <span>클래식</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">푸터 문구</label>
+          <input type="text" class="form-input" id="footerText" placeholder="예: 애플영어학원 | 영어의 첫걸음">
+          <p class="form-hint">학부모 페이지 하단에 표시됩니다</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 기본 정보 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">기본 정보</h2>
+        <p class="card-desc">학원의 기본 정보를 설정합니다</p>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">학원 코드</label>
+          <div class="input-with-btn">
+            <input type="text" class="form-input" id="academyCode" disabled style="font-family: monospace; font-weight: 600;">
+            <button class="btn btn-secondary btn-sm" onclick="showChangeCodeModal()">변경</button>
+          </div>
+          <p class="form-hint">학원 코드 변경 시 모든 학생 아이디가 함께 변경됩니다</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">학원명</label>
+          <input type="text" class="form-input" id="academyName" placeholder="학원 이름">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">대표 전화번호</label>
+            <input type="tel" class="form-input" id="academyPhone" placeholder="02-0000-0000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">이메일</label>
+            <input type="email" class="form-input" id="academyEmail" placeholder="academy@example.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">주소</label>
+          <input type="text" class="form-input" id="academyAddress" placeholder="학원 주소">
+        </div>
+      </div>
+    </div>
+
+    <!-- 알림 설정 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">알림 설정</h2>
+        <p class="card-desc">학부모에게 발송되는 알림을 설정합니다</p>
+      </div>
+      <div class="card-body">
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">출석 알림</div>
+            <div class="setting-desc">학생 출석 시 학부모에게 SMS 알림</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="notifyAttendance" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">지각 알림</div>
+            <div class="setting-desc">학생 지각 시 학부모에게 SMS 알림</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="notifyLate" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">결석 알림</div>
+            <div class="setting-desc">학생 미출석 시 학부모에게 SMS 알림</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="notifyAbsent" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">결제 알림</div>
+            <div class="setting-desc">청구서 발송 및 결제 완료 시 SMS 알림</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="notifyPayment" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 출결 설정 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">출결 설정</h2>
+        <p class="card-desc">출결 처리 관련 설정을 변경합니다</p>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">지각 기준 (분)</label>
+          <input type="number" class="form-input" id="lateThreshold" value="10" min="1" max="60" style="max-width: 150px;">
+          <p class="form-hint">수업 시작 후 이 시간이 지나면 지각으로 처리됩니다</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">결석 처리 시간 (분)</label>
+          <input type="number" class="form-input" id="absentThreshold" value="30" min="1" max="120" style="max-width: 150px;">
+          <p class="form-hint">수업 시작 후 이 시간이 지나면 자동으로 결석 처리됩니다</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 기본값 설정 (자동화) -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">자동화 설정</h2>
+        <p class="card-desc">반복 작업을 줄이는 기본값과 자동화 설정</p>
+      </div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">기본 납부일</label>
+            <select class="form-input" id="defaultDueDay" style="max-width: 150px;">
+              <option value="5">매월 5일</option>
+              <option value="10" selected>매월 10일</option>
+              <option value="15">매월 15일</option>
+              <option value="20">매월 20일</option>
+              <option value="25">매월 25일</option>
+              <option value="0">말일</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">미납 독촉 기준일</label>
+            <select class="form-input" id="reminderDays" style="max-width: 150px;">
+              <option value="3">3일 후</option>
+              <option value="5">5일 후</option>
+              <option value="7" selected>7일 후</option>
+              <option value="14">14일 후</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">수강료 자동 배정</div>
+            <div class="setting-desc">매월 1일 학생들에게 수강료 자동 배정</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="autoAssignTuition">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">청구서 자동 발송</div>
+            <div class="setting-desc">수강료 배정 후 청구서 SMS 자동 발송</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="autoSendInvoice">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">미납 독촉 자동 발송</div>
+            <div class="setting-desc">납부기한 후 설정된 일수 경과 시 자동 독촉</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="autoSendReminder">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">결제선생 사용</div>
+            <div class="setting-desc">결제선생 API로 결제 링크 발송 (미사용 시 자체 SMS)</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="usePayssam" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SMS 템플릿 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">SMS 템플릿</h2>
+        <p class="card-desc">알림 메시지 내용을 커스터마이징합니다</p>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">출석 알림</label>
+          <textarea class="form-input" id="smsAttendance" rows="2" placeholder="[{학원명}] {학생명} 학생이 {시간}에 출석하였습니다."></textarea>
+          <p class="form-hint">사용 가능: {학원명}, {학생명}, {시간}, {반명}</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">지각 알림</label>
+          <textarea class="form-input" id="smsLate" rows="2" placeholder="[{학원명}] {학생명} 학생이 {시간}에 지각 출석하였습니다."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">결석 알림</label>
+          <textarea class="form-input" id="smsAbsent" rows="2" placeholder="[{학원명}] {학생명} 학생이 오늘 수업에 결석하였습니다."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">청구서 발송</label>
+          <textarea class="form-input" id="smsInvoice" rows="3" placeholder="[{학원명}] {학생명} 학생 {월}월 수강료 {금액}원 청구서입니다. 납부기한: {납부일}"></textarea>
+          <p class="form-hint">사용 가능: {학원명}, {학생명}, {월}, {금액}, {납부일}, {결제링크}</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">미납 독촉</label>
+          <textarea class="form-input" id="smsReminder" rows="3" placeholder="[{학원명}] {학생명} 학생 수강료 미납 안내입니다. 빠른 결제 부탁드립니다."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">결제 완료</label>
+          <textarea class="form-input" id="smsPaymentComplete" rows="2" placeholder="[{학원명}] {학생명} 학생 {월}월 수강료 {금액}원이 결제 완료되었습니다. 감사합니다."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 계정 -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">계정</h2>
+        <p class="card-desc">로그인 및 보안 설정</p>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">비밀번호 변경</label>
+          <button class="btn btn-secondary" onclick="showChangePasswordModal()">비밀번호 변경</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">로그아웃</label>
+          <button class="btn btn-secondary" onclick="logout()">모든 기기에서 로그아웃</button>
+        </div>
+      </div>
+    </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 비밀번호 변경 모달 -->
+  <div class="modal-overlay" id="passwordModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">비밀번호 변경</h2>
+        <button class="modal-close" onclick="hidePasswordModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">현재 비밀번호</label>
+          <input type="password" class="form-input" id="currentPassword" placeholder="현재 비밀번호 입력">
+        </div>
+        <div class="form-group">
+          <label class="form-label">새 비밀번호</label>
+          <input type="password" class="form-input" id="newPassword" placeholder="새 비밀번호 (8자 이상)">
+          <p class="form-hint">영문, 숫자, 특수문자 조합 8자 이상</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">새 비밀번호 확인</label>
+          <input type="password" class="form-input" id="confirmPassword" placeholder="새 비밀번호 다시 입력">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hidePasswordModal()">취소</button>
+        <button type="button" class="btn btn-primary" onclick="changePassword()" id="changePasswordBtn">변경하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 학원 코드 변경 모달 -->
+  <div class="modal-overlay" id="changeCodeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">학원 코드 변경</h2>
+        <button class="modal-close" onclick="hideChangeCodeModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="step-indicator">
+          <div class="step active" id="step1">
+            <span class="step-num">1</span>
+            <span>전화 인증</span>
+          </div>
+          <div class="step-divider"></div>
+          <div class="step" id="step2">
+            <span class="step-num">2</span>
+            <span>코드 변경</span>
+          </div>
+        </div>
+
+        <!-- Step 1: 전화 인증 -->
+        <div id="verifyStep">
+          <div class="warning-box">
+            학원 코드 변경 시 모든 학생의 아이디가 함께 변경됩니다.<br>
+            등록된 대표 전화번호로 본인 인증이 필요합니다.
+          </div>
+          <div class="form-group">
+            <label class="form-label">등록된 전화번호</label>
+            <div class="input-with-btn">
+              <input type="tel" class="form-input" id="verifyPhone" placeholder="010-0000-0000">
+              <button class="btn btn-primary btn-sm" onclick="requestVerification()" id="sendCodeBtn">인증요청</button>
+            </div>
+          </div>
+          <div class="form-group" id="verifyCodeGroup" style="display: none;">
+            <label class="form-label">인증번호 (6자리)</label>
+            <input type="text" class="form-input" id="verifyCode" placeholder="인증번호 입력" maxlength="6">
+          </div>
+        </div>
+
+        <!-- Step 2: 코드 변경 -->
+        <div id="changeStep" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">현재 학원 코드</label>
+            <input type="text" class="form-input" id="currentCode" disabled style="font-family: monospace;">
+          </div>
+          <div class="form-group">
+            <label class="form-label">새 학원 코드</label>
+            <input type="text" class="form-input" id="newCode" placeholder="새 학원 코드 (영문 대문자)" style="text-transform: uppercase; font-family: monospace;" pattern="[A-Z]{2,10}">
+            <p class="form-hint">2~10자 영문 대문자만 사용 가능</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">변경 미리보기</label>
+            <div style="background: var(--gray-100); padding: 12px; border-radius: 8px; font-size: 0.9rem;">
+              <div style="color: var(--gray-500); margin-bottom: 4px;">학생 아이디 예시:</div>
+              <div><span style="text-decoration: line-through; color: var(--gray-400);" id="oldIdPreview">APPLE-12348426-01</span></div>
+              <div style="color: var(--success); font-weight: 600;" id="newIdPreview">→ NEWCODE-12348426-01</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hideChangeCodeModal()">취소</button>
+        <button type="button" class="btn btn-primary" onclick="processChangeCode()" id="confirmBtn">다음</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    // Sidebar toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      sidebarOverlay.classList.toggle('active');
+    });
+
+    sidebarOverlay.addEventListener('click', () => {
+      sidebar.classList.remove('active');
+      sidebarOverlay.classList.remove('active');
+    });
+
+    // Sidebar Logout
+    document.getElementById('sidebarLogoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    let academyId = null;
+    let academyData = null;
+    let changeCodeStep = 1;
+    let verificationCode = null;
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    async function checkAuth() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+      if (savedUser.type !== 'academy_admin' && savedUser.type !== 'superadmin') {
+        window.location.href = '/login.html';
+        return;
+      }
+      academyId = savedAcademy.id;
+      academyData = savedAcademy;
+      document.getElementById('loadingPage').style.display = 'none';
+      loadSettings(savedAcademy);
+    }
+
+    async function loadSettings(academy) {
+      // 기본 정보 먼저 표시
+      document.getElementById('academyCode').value = academy.code || '';
+      document.getElementById('academyName').value = academy.name || '';
+      document.getElementById('academyPhone').value = academy.phone || '';
+      document.getElementById('academyEmail').value = academy.email || '';
+      document.getElementById('academyAddress').value = academy.address || '';
+
+      // 서버에서 최신 정보 가져오기
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/academy/info', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.academy) {
+          const a = data.academy;
+          document.getElementById('academyCode').value = a.code || '';
+          document.getElementById('academyName').value = a.name || '';
+          document.getElementById('academyPhone').value = a.phone || '';
+          document.getElementById('academyEmail').value = a.email || '';
+          document.getElementById('academyAddress').value = a.address || '';
+
+          // 브랜딩 정보 적용
+          if (a.branding) {
+            if (a.branding.primaryColor) selectColor(a.branding.primaryColor);
+            if (a.branding.theme) selectLayout(a.branding.theme);
+            if (a.branding.footerText) document.getElementById('footerText').value = a.branding.footerText;
+            if (a.branding.logoUrl) showLogoPreview(a.branding.logoUrl);
+            if (a.branding.bannerUrl) showBannerPreview(a.branding.bannerUrl);
+          }
+
+          // 알림 설정 적용
+          if (a.notifications) {
+            document.getElementById('notifyAttendance').checked = a.notifications.attendance !== false;
+            document.getElementById('notifyLate').checked = a.notifications.late !== false;
+            document.getElementById('notifyAbsent').checked = a.notifications.absent !== false;
+            document.getElementById('notifyPayment').checked = a.notifications.payment !== false;
+          }
+
+          // 출결 설정 적용
+          if (a.attendanceSettings) {
+            document.getElementById('lateThreshold').value = a.attendanceSettings.lateThreshold || 10;
+            document.getElementById('absentThreshold').value = a.attendanceSettings.absentThreshold || 30;
+          }
+
+          // 기본값 설정 적용
+          if (a.defaults) {
+            document.getElementById('defaultDueDay').value = a.defaults.defaultDueDay || 10;
+            document.getElementById('reminderDays').value = a.defaults.reminderDays || 7;
+            document.getElementById('autoAssignTuition').checked = a.defaults.autoAssignTuition === true;
+            document.getElementById('autoSendInvoice').checked = a.defaults.autoSendInvoice === true;
+            document.getElementById('autoSendReminder').checked = a.defaults.autoSendReminder === true;
+            document.getElementById('usePayssam').checked = a.defaults.usePayssam !== false;
+          }
+
+          // SMS 템플릿 적용
+          if (a.smsTemplates) {
+            if (a.smsTemplates.attendance) document.getElementById('smsAttendance').value = a.smsTemplates.attendance;
+            if (a.smsTemplates.late) document.getElementById('smsLate').value = a.smsTemplates.late;
+            if (a.smsTemplates.absent) document.getElementById('smsAbsent').value = a.smsTemplates.absent;
+            if (a.smsTemplates.invoice) document.getElementById('smsInvoice').value = a.smsTemplates.invoice;
+            if (a.smsTemplates.reminder) document.getElementById('smsReminder').value = a.smsTemplates.reminder;
+            if (a.smsTemplates.paymentComplete) document.getElementById('smsPaymentComplete').value = a.smsTemplates.paymentComplete;
+          }
+        }
+      } catch (error) {
+        console.error('Load settings error:', error);
+      }
+    }
+
+    async function saveSettings() {
+      // 기본 정보
+      const name = document.getElementById('academyName').value.trim();
+      const phone = document.getElementById('academyPhone').value.trim();
+      const email = document.getElementById('academyEmail').value.trim();
+      const address = document.getElementById('academyAddress').value.trim();
+      const footerText = document.getElementById('footerText').value.trim();
+
+      // 브랜딩
+      const selectedColor = document.querySelector('.color-option.selected');
+      const primaryColor = selectedColor ? selectedColor.dataset.color : '#667eea';
+      const selectedLayout = document.querySelector('.layout-option.selected');
+      const theme = selectedLayout ? selectedLayout.dataset.layout : 'default';
+
+      // 배너 URL (이미지가 있으면 data URL, 없으면 기존 값 유지)
+      const bannerPreviewImg = document.querySelector('#bannerPreview img');
+      const bannerUrl = bannerPreviewImg ? bannerPreviewImg.src : null;
+
+      // 로고 URL
+      const logoPreviewImg = document.querySelector('#logoPreview img');
+      const logoUrl = logoPreviewImg ? logoPreviewImg.src : null;
+
+      // 알림 설정
+      const notifications = {
+        attendance: document.getElementById('notifyAttendance').checked,
+        late: document.getElementById('notifyLate').checked,
+        absent: document.getElementById('notifyAbsent').checked,
+        payment: document.getElementById('notifyPayment').checked,
+      };
+
+      // 출결 설정
+      const attendanceSettings = {
+        lateThreshold: parseInt(document.getElementById('lateThreshold').value) || 10,
+        absentThreshold: parseInt(document.getElementById('absentThreshold').value) || 30,
+      };
+
+      // 기본값 설정
+      const defaults = {
+        defaultDueDay: parseInt(document.getElementById('defaultDueDay').value) || 10,
+        reminderDays: parseInt(document.getElementById('reminderDays').value) || 7,
+        autoAssignTuition: document.getElementById('autoAssignTuition').checked,
+        autoSendInvoice: document.getElementById('autoSendInvoice').checked,
+        autoSendReminder: document.getElementById('autoSendReminder').checked,
+        usePayssam: document.getElementById('usePayssam').checked,
+      };
+
+      // SMS 템플릿
+      const smsTemplates = {};
+      const smsAttendance = document.getElementById('smsAttendance').value.trim();
+      const smsLate = document.getElementById('smsLate').value.trim();
+      const smsAbsent = document.getElementById('smsAbsent').value.trim();
+      const smsInvoice = document.getElementById('smsInvoice').value.trim();
+      const smsReminder = document.getElementById('smsReminder').value.trim();
+      const smsPaymentComplete = document.getElementById('smsPaymentComplete').value.trim();
+      if (smsAttendance) smsTemplates.attendance = smsAttendance;
+      if (smsLate) smsTemplates.late = smsLate;
+      if (smsAbsent) smsTemplates.absent = smsAbsent;
+      if (smsInvoice) smsTemplates.invoice = smsInvoice;
+      if (smsReminder) smsTemplates.reminder = smsReminder;
+      if (smsPaymentComplete) smsTemplates.paymentComplete = smsPaymentComplete;
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/academy/info', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            name,
+            phone,
+            email,
+            address,
+            branding: { primaryColor, theme, footerText, bannerUrl, logoUrl },
+            notifications,
+            attendanceSettings,
+            defaults,
+            smsTemplates,
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.ok) {
+          // 로컬 스토리지 업데이트
+          const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+          savedAcademy.name = name;
+          savedAcademy.phone = phone;
+          savedAcademy.email = email;
+          savedAcademy.address = address;
+          savedAcademy.branding = { primaryColor, theme, footerText, bannerUrl, logoUrl };
+          savedAcademy.notifications = notifications;
+          savedAcademy.attendanceSettings = attendanceSettings;
+          savedAcademy.defaults = defaults;
+          localStorage.setItem('flowmate_academy', JSON.stringify(savedAcademy));
+
+          showToast('설정이 저장되었습니다', 'success');
+        } else {
+          showToast(data.message || '저장 실패', 'error');
+        }
+      } catch (error) {
+        console.error('Save settings error:', error);
+        showToast('저장 중 오류가 발생했습니다', 'error');
+      }
+    }
+
+    // 색상 선택
+    function selectColor(color) {
+      document.querySelectorAll('.color-option').forEach(opt => {
+        opt.classList.remove('selected');
+        if (opt.dataset.color === color) {
+          opt.classList.add('selected');
+        }
+      });
+    }
+
+    function selectCustomColor(color) {
+      document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+      document.querySelector('.color-option.custom').classList.add('selected');
+      document.querySelector('.color-option.custom').dataset.color = color;
+    }
+
+    // 레이아웃 선택
+    function selectLayout(layout) {
+      document.querySelectorAll('.layout-option').forEach(opt => {
+        opt.classList.remove('selected');
+        if (opt.dataset.layout === layout) {
+          opt.classList.add('selected');
+        }
+      });
+    }
+
+    // 로고 미리보기
+    function showLogoPreview(url) {
+      const preview = document.getElementById('logoPreview');
+      preview.innerHTML = `<img src="${url}" alt="로고">`;
+      document.getElementById('removeLogoBtn').style.display = 'inline-flex';
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('이미지 파일만 업로드 가능합니다', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        showLogoPreview(e.target.result);
+        // TODO: 실제로는 서버에 업로드하고 URL 받아오기
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeLogo() {
+      document.getElementById('logoPreview').innerHTML = '<span class="logo-placeholder">로고 없음</span>';
+      document.getElementById('removeLogoBtn').style.display = 'none';
+      document.getElementById('logoInput').value = '';
+    }
+
+    // 배너 미리보기
+    function showBannerPreview(url) {
+      const preview = document.getElementById('bannerPreview');
+      preview.innerHTML = `<img src="${url}" alt="배너" style="width: 100%; height: 100%; object-fit: cover;">`;
+      document.getElementById('removeBannerBtn').style.display = 'inline-flex';
+    }
+
+    function handleBannerUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('이미지 파일만 업로드 가능합니다', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        showBannerPreview(e.target.result);
+        // TODO: 실제로는 서버에 업로드하고 URL 받아오기
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeBanner() {
+      document.getElementById('bannerPreview').innerHTML = '<span class="banner-placeholder" style="color: var(--gray-400);">배너 없음</span>';
+      document.getElementById('removeBannerBtn').style.display = 'none';
+      document.getElementById('bannerInput').value = '';
+    }
+
+    function showChangePasswordModal() {
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+      document.getElementById('passwordModal').classList.add('active');
+    }
+
+    function hidePasswordModal() {
+      document.getElementById('passwordModal').classList.remove('active');
+    }
+
+    async function changePassword() {
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (!currentPassword) {
+        showToast('현재 비밀번호를 입력해주세요', 'error');
+        return;
+      }
+      if (!newPassword || newPassword.length < 8) {
+        showToast('새 비밀번호는 8자 이상이어야 합니다', 'error');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast('새 비밀번호가 일치하지 않습니다', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('changePasswordBtn');
+      btn.disabled = true;
+      btn.textContent = '변경 중...';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            action: 'change',
+            currentPassword,
+            newPassword,
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.ok) {
+          showToast('비밀번호가 변경되었습니다', 'success');
+          hidePasswordModal();
+        } else {
+          showToast(data.message || '비밀번호 변경 실패', 'error');
+        }
+      } catch (error) {
+        console.error('Change password error:', error);
+        showToast('오류가 발생했습니다', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '변경하기';
+      }
+    }
+
+    async function logout() {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    }
+
+    // 학원 코드 변경 모달
+    function showChangeCodeModal() {
+      changeCodeStep = 1;
+      verificationCode = null;
+      document.getElementById('verifyStep').style.display = 'block';
+      document.getElementById('changeStep').style.display = 'none';
+      document.getElementById('step1').classList.add('active');
+      document.getElementById('step2').classList.remove('active');
+      document.getElementById('verifyPhone').value = '';
+      document.getElementById('verifyCode').value = '';
+      document.getElementById('verifyCodeGroup').style.display = 'none';
+      document.getElementById('confirmBtn').textContent = '다음';
+      document.getElementById('changeCodeModal').classList.add('active');
+    }
+
+    function hideChangeCodeModal() {
+      document.getElementById('changeCodeModal').classList.remove('active');
+    }
+
+    async function requestVerification() {
+      const phone = document.getElementById('verifyPhone').value.trim();
+      if (!phone) {
+        showToast('전화번호를 입력해주세요', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('sendCodeBtn');
+      btn.disabled = true;
+      btn.textContent = '발송 중...';
+
+      try {
+        const response = await fetch('/api/academy/change-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'request_verification',
+            academyId: academyId,
+            phone: phone,
+          }),
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          showToast('인증번호가 발송되었습니다', 'success');
+          document.getElementById('verifyCodeGroup').style.display = 'block';
+          // 개발용: 콘솔에 인증번호 표시
+          if (result._devCode) {
+            console.log('개발용 인증번호:', result._devCode);
+            verificationCode = result._devCode;
+          }
+        } else {
+          showToast(result.message || '인증번호 발송 실패', 'error');
+        }
+      } catch (error) {
+        console.error('Verification error:', error);
+        showToast('오류가 발생했습니다', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '재발송';
+      }
+    }
+
+    async function processChangeCode() {
+      if (changeCodeStep === 1) {
+        // Step 1 -> Step 2
+        const code = document.getElementById('verifyCode').value.trim();
+        if (!code) {
+          showToast('인증번호를 입력해주세요', 'error');
+          return;
+        }
+        if (code.length !== 6) {
+          showToast('6자리 인증번호를 입력해주세요', 'error');
+          return;
+        }
+
+        // 인증번호 확인 (실제로는 서버에서 확인)
+        verificationCode = code;
+
+        // Step 2로 이동
+        changeCodeStep = 2;
+        document.getElementById('verifyStep').style.display = 'none';
+        document.getElementById('changeStep').style.display = 'block';
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step2').classList.add('active');
+        document.getElementById('currentCode').value = academyData.code;
+        document.getElementById('confirmBtn').textContent = '변경하기';
+
+        // 미리보기 업데이트
+        updatePreview();
+      } else {
+        // Step 2: 실제 변경
+        const newCode = document.getElementById('newCode').value.trim().toUpperCase();
+        if (!newCode) {
+          showToast('새 학원 코드를 입력해주세요', 'error');
+          return;
+        }
+        if (!/^[A-Z]{2,10}$/.test(newCode)) {
+          showToast('2~10자 영문 대문자만 사용 가능합니다', 'error');
+          return;
+        }
+        if (newCode === academyData.code) {
+          showToast('현재 코드와 동일합니다', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('confirmBtn');
+        btn.disabled = true;
+        btn.textContent = '변경 중...';
+
+        try {
+          const response = await fetch('/api/academy/change-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'change_code',
+              academyId: academyId,
+              newCode: newCode,
+              verificationCode: verificationCode,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (result.ok) {
+            showToast('학원 코드가 변경되었습니다', 'success');
+
+            // 로컬 데이터 업데이트
+            academyData.code = newCode;
+            localStorage.setItem('flowmate_academy', JSON.stringify(academyData));
+            document.getElementById('academyCode').value = newCode;
+
+            hideChangeCodeModal();
+
+            // 변경된 학생 정보 표시
+            if (result.updatedStudents && result.updatedStudents.length > 0) {
+              console.log('변경된 학생 ID:', result.updatedStudents);
+              alert(`${result.updatedStudents.length}명의 학생 아이디가 변경되었습니다.`);
+            }
+          } else {
+            showToast(result.message || '코드 변경 실패', 'error');
+          }
+        } catch (error) {
+          console.error('Change code error:', error);
+          showToast('오류가 발생했습니다', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '변경하기';
+        }
+      }
+    }
+
+    function updatePreview() {
+      const newCode = document.getElementById('newCode').value.trim().toUpperCase() || 'NEWCODE';
+      const oldCode = academyData.code;
+      document.getElementById('oldIdPreview').textContent = `${oldCode}-12348426-01`;
+      document.getElementById('newIdPreview').textContent = `→ ${newCode}-12348426-01`;
+    }
+
+    // 새 코드 입력 시 미리보기 업데이트
+    document.addEventListener('DOMContentLoaded', () => {
+      const newCodeInput = document.getElementById('newCode');
+      if (newCodeInput) {
+        newCodeInput.addEventListener('input', updatePreview);
+      }
+
+      // 색상 선택 이벤트
+      document.querySelectorAll('.color-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          if (opt.classList.contains('custom')) return; // custom은 input으로 처리
+          selectColor(opt.dataset.color);
+        });
+      });
+
+      // 레이아웃 선택 이벤트
+      document.querySelectorAll('.layout-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          selectLayout(opt.dataset.layout);
+        });
+      });
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>

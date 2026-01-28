@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 레벨테스트 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #667eea;
+      --primary-dark: #5a67d8;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--gray-800);
+    }
+    .header {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gray-600);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .back-btn:hover { background: var(--gray-100); }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .main-content {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--gray-100);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--gray-600);
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-title { font-size: 1.1rem; font-weight: 600; color: var(--gray-900); }
+    .card-body { padding: 24px; }
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--gray-700);
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--gray-300);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover { box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+    .btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+    .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .level-card {
+      border: 2px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 20px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .level-card:hover { border-color: var(--primary); }
+    .level-card.selected {
+      border-color: var(--primary);
+      background: rgba(102, 126, 234, 0.05);
+    }
+    .level-icon { font-size: 2rem; margin-bottom: 8px; }
+    .level-name { font-weight: 600; color: var(--gray-800); }
+    .level-desc { font-size: 0.8rem; color: var(--gray-500); margin-top: 4px; }
+    .test-list { display: flex; flex-direction: column; }
+    .test-item {
+      display: flex;
+      align-items: center;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      gap: 16px;
+    }
+    .test-item:last-child { border-bottom: none; }
+    .test-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.3rem;
+    }
+    .test-info { flex: 1; }
+    .test-name { font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+    .test-meta { font-size: 0.85rem; color: var(--gray-500); }
+    .test-actions { display: flex; gap: 8px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-primary { background: rgba(102, 126, 234, 0.1); color: var(--primary); }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray-500);
+    }
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .result-table th, .result-table td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .result-table th {
+      background: var(--gray-50);
+      font-weight: 600;
+      color: var(--gray-700);
+      font-size: 0.85rem;
+    }
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.9);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .loading-overlay.active { display: flex; }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #tabCreate, #tabResults, #tabHistory { display: none; }
+    #tabCreate.active, #tabResults.active, #tabHistory.active { display: block; }
+
+    @media (max-width: 768px) {
+      .main-content { padding: 16px; }
+      .page-title { font-size: 1.3rem; }
+      .tabs { flex-direction: column; }
+      .tab { text-align: center; }
+      .form-row { grid-template-columns: 1fr; }
+      .level-options { gap: 6px; }
+      .level-option { padding: 8px 10px; font-size: 0.8rem; }
+      .result-item { flex-wrap: wrap; padding: 14px 16px; }
+      .result-actions { width: 100%; justify-content: flex-end; margin-top: 8px; }
+      .history-item { flex-wrap: wrap; }
+      .history-actions { width: 100%; justify-content: flex-end; margin-top: 8px; }
+    }
+
+    /* Layout & Sidebar */
+    .app-layout { display: flex; min-height: calc(100vh - 60px); }
+    .sidebar { width: 260px; background: white; border-right: 1px solid var(--gray-200); padding: 24px 0; position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; flex-shrink: 0; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 98; }
+    .nav-section { padding: 12px 24px 8px; font-size: 0.75rem; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 20px; }
+    .nav-section:first-child { margin-top: 0; }
+    .nav-link { display: flex; align-items: center; gap: 12px; padding: 14px 24px; color: var(--gray-600); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: all 0.2s; }
+    .nav-link:hover { background: var(--gray-50); color: var(--gray-900); }
+    .nav-link.active { background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); color: var(--primary); border-right: 3px solid var(--primary); }
+    .menu-toggle { display: none; background: none; border: none; padding: 8px; cursor: pointer; color: var(--gray-600); }
+    .page-content { flex: 1; padding: 28px 20px; max-width: 1000px; min-width: 0; }
+
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .sidebar { position: fixed; left: -280px; top: 60px; height: calc(100vh - 60px); z-index: 99; transition: left 0.3s ease; width: 280px; }
+      .sidebar.active { left: 0; }
+      .sidebar-overlay.active { display: block; }
+      .page-content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <button class="menu-toggle" id="menuToggle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="logo">Flow Mate</div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-section">메인</div>
+      <a href="/academy/" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        대시보드
+      </a>
+
+      <div class="nav-section">학원 관리</div>
+      <a href="/academy/students.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        학생 관리
+      </a>
+      <a href="/academy/classes.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        반 관리
+      </a>
+      <a href="/academy/staff.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="16" cy="4" r="3"/></svg>
+        강사 관리
+      </a>
+      <a href="/academy/notices.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        공지사항
+      </a>
+
+      <div class="nav-section">출결 관리</div>
+      <a href="/academy/attendance.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        출석부
+      </a>
+      <a href="/academy/tablet.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+        태블릿 출결
+      </a>
+
+      <div class="nav-section">수강료</div>
+      <a href="/academy/tuition.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        수강료 관리
+      </a>
+      <a href="/academy/payments.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        결제 내역
+      </a>
+
+      <div class="nav-section">AI 도구</div>
+      <a href="/academy/ai/variants.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        변형문제 생성
+      </a>
+      <a href="/academy/ai/grammar.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        문법 첨삭
+      </a>
+      <a href="/academy/ai/sentence-analyzer.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        문장 분석
+      </a>
+      <a href="/academy/ai/leveltest.html" class="nav-link active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        레벨테스트
+      </a>
+      <a href="/academy/ai/monthly-report.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        월간 리포트
+      </a>
+      <a href="/academy/ai/report.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        학생 리포트
+      </a>
+
+      <div class="nav-section">설정</div>
+      <a href="/academy/settings.html" class="nav-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        학원 설정
+      </a>
+      <a href="#" class="nav-link" id="logoutBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        로그아웃
+      </a>
+    </aside>
+
+    <main class="page-content">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('create')">테스트 생성</button>
+      <button class="tab" onclick="switchTab('results')">결과 확인</button>
+      <button class="tab" onclick="switchTab('history')">히스토리</button>
+    </div>
+
+    <!-- 테스트 생성 탭 -->
+    <div id="tabCreate" class="active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">레벨테스트 생성</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">학생 선택</label>
+            <select class="form-select" id="studentSelect">
+              <option value="">학생을 선택하세요</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">예상 레벨</label>
+            <div class="level-grid" id="levelGrid">
+              <div class="level-card" data-level="elementary">
+                <div class="level-icon">🌱</div>
+                <div class="level-name">초등</div>
+                <div class="level-desc">초3-6학년</div>
+              </div>
+              <div class="level-card selected" data-level="middle1">
+                <div class="level-icon">📗</div>
+                <div class="level-name">중등 기초</div>
+                <div class="level-desc">중1 수준</div>
+              </div>
+              <div class="level-card" data-level="middle2">
+                <div class="level-icon">📘</div>
+                <div class="level-name">중등 중급</div>
+                <div class="level-desc">중2-3 수준</div>
+              </div>
+              <div class="level-card" data-level="high1">
+                <div class="level-icon">📙</div>
+                <div class="level-name">고등 기초</div>
+                <div class="level-desc">고1 수준</div>
+              </div>
+              <div class="level-card" data-level="high2">
+                <div class="level-icon">📕</div>
+                <div class="level-name">고등 심화</div>
+                <div class="level-desc">고2-3 수준</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">문제 수</label>
+            <select class="form-select" id="questionCount">
+              <option value="10">10문제 (약 15분)</option>
+              <option value="20" selected>20문제 (약 30분)</option>
+              <option value="30">30문제 (약 45분)</option>
+            </select>
+          </div>
+
+          <div style="text-align: center; margin-top: 24px;">
+            <button class="btn btn-primary" onclick="generateTest()">레벨테스트 생성</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 결과 확인 탭 -->
+    <div id="tabResults">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">채점 대기 중인 테스트</h2>
+        </div>
+        <div class="test-list" id="pendingTests">
+          <div class="empty-state">채점 대기 중인 테스트가 없습니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 히스토리 탭 -->
+    <div id="tabHistory">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">테스트 히스토리</h2>
+        </div>
+        <div class="test-list" id="testHistory">
+          <div class="empty-state">테스트 기록이 없습니다.</div>
+        </div>
+      </div>
+    </div>
+    </main>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text">AI가 테스트를 생성하고 있습니다...</div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academyId = null;
+    let selectedLevel = 'middle1';
+    let students = [];
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+      academyId = savedAcademy.id;
+
+      // 레벨 선택 이벤트
+      document.querySelectorAll('.level-card').forEach(card => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          selectedLevel = card.dataset.level;
+        });
+      });
+
+      loadStudents();
+      loadPendingTests();
+      loadTestHistory();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab')[tab === 'create' ? 0 : (tab === 'results' ? 1 : 2)].classList.add('active');
+
+      document.getElementById('tabCreate').classList.toggle('active', tab === 'create');
+      document.getElementById('tabResults').classList.toggle('active', tab === 'results');
+      document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+    }
+
+    async function loadStudents() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/students?academyId=${academyId}&status=active`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          students = data.students || [];
+          const select = document.getElementById('studentSelect');
+          select.innerHTML = '<option value="">학생을 선택하세요</option>' +
+            students.map(s => `<option value="${s.id}">${s.studentName} (${s.grade || '-'})</option>`).join('');
+        }
+      } catch (error) {
+        console.error('Load students error:', error);
+      }
+    }
+
+    async function generateTest() {
+      const studentId = document.getElementById('studentSelect').value;
+      const questionCount = parseInt(document.getElementById('questionCount').value);
+
+      if (!studentId) {
+        alert('학생을 선택해주세요.');
+        return;
+      }
+
+      document.getElementById('loadingOverlay').classList.add('active');
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/tools/leveltest', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            action: 'generate',
+            academyId,
+            studentId,
+            level: selectedLevel,
+            questionCount
+          })
+        });
+
+        const data = await res.json();
+        document.getElementById('loadingOverlay').classList.remove('active');
+
+        if (data.ok) {
+          alert(`레벨테스트가 생성되었습니다.\n테스트 링크가 학부모에게 발송됩니다.`);
+          loadPendingTests();
+        } else {
+          alert(data.message || '테스트 생성에 실패했습니다.');
+        }
+      } catch (error) {
+        document.getElementById('loadingOverlay').classList.remove('active');
+        console.error('Generate test error:', error);
+        alert('테스트 생성 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function loadPendingTests() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/tools/leveltest?academyId=${academyId}&action=get_results&status=pending`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        renderPendingTests(data.results || []);
+      } catch (error) {
+        console.error('Load pending tests error:', error);
+      }
+    }
+
+    function renderPendingTests(tests) {
+      const container = document.getElementById('pendingTests');
+      if (tests.length === 0) {
+        container.innerHTML = '<div class="empty-state">채점 대기 중인 테스트가 없습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = tests.map(t => `
+        <div class="test-item">
+          <div class="test-icon">📝</div>
+          <div class="test-info">
+            <div class="test-name">${t.studentName || '-'}</div>
+            <div class="test-meta">${t.level || '-'} | ${t.questionCount || 0}문제</div>
+          </div>
+          <span class="badge badge-warning">대기중</span>
+          <div class="test-actions">
+            <button class="btn btn-sm btn-primary" onclick="gradeTest('${t.id}')">채점하기</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadTestHistory() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/tools/leveltest?academyId=${academyId}&action=get_results&status=completed`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        renderTestHistory(data.results || []);
+      } catch (error) {
+        console.error('Load test history error:', error);
+      }
+    }
+
+    function renderTestHistory(tests) {
+      const container = document.getElementById('testHistory');
+      if (tests.length === 0) {
+        container.innerHTML = '<div class="empty-state">테스트 기록이 없습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = tests.map(t => `
+        <div class="test-item">
+          <div class="test-icon">✅</div>
+          <div class="test-info">
+            <div class="test-name">${t.studentName || '-'}</div>
+            <div class="test-meta">${formatDate(t.completedAt)} | 점수: ${t.score || 0}점</div>
+          </div>
+          <span class="badge badge-success">${t.resultLevel || '-'}</span>
+          <div class="test-actions">
+            <button class="btn btn-sm btn-secondary" onclick="viewResult('${t.id}')">결과 보기</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function gradeTest(testId) {
+      if (!confirm('이 테스트를 채점하시겠습니까?')) return;
+
+      document.getElementById('loadingOverlay').classList.add('active');
+      document.querySelector('#loadingOverlay .loading-text').textContent = 'AI가 채점하고 있습니다...';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/tools/leveltest', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            action: 'grade',
+            academyId,
+            testId
+          })
+        });
+
+        const data = await res.json();
+        document.getElementById('loadingOverlay').classList.remove('active');
+
+        if (data.ok) {
+          alert(`채점이 완료되었습니다.\n점수: ${data.score}점\n추천 레벨: ${data.resultLevel}`);
+          loadPendingTests();
+          loadTestHistory();
+        } else {
+          alert(data.message || '채점에 실패했습니다.');
+        }
+      } catch (error) {
+        document.getElementById('loadingOverlay').classList.remove('active');
+        console.error('Grade test error:', error);
+        alert('채점 중 오류가 발생했습니다.');
+      }
+    }
+
+    function viewResult(testId) {
+      alert('결과 상세 보기 기능은 준비 중입니다.');
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr);
+      return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    }
+
+    // Sidebar toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      sidebarOverlay.classList.toggle('active');
+    });
+
+    sidebarOverlay.addEventListener('click', () => {
+      sidebar.classList.remove('active');
+      sidebarOverlay.classList.remove('active');
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

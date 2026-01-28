@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>내 수업 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .class-card {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+    .class-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+    }
+    .class-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    .class-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .class-schedule {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .class-body {
+      padding: 20px;
+    }
+    .class-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .class-stat {
+      text-align: center;
+      padding: 12px 8px;
+      background: var(--gray-50);
+      border-radius: 10px;
+    }
+    .class-stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .class-stat-label {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+    .class-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .class-actions .btn {
+      flex: 1;
+    }
+    .schedule-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.2);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+    .day-badges {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .day-badge {
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .day-badge.today {
+      background: white;
+      color: var(--primary);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray-400);
+    }
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">Flow Mate</div>
+        <div class="academy-name" id="academyName">학원명</div>
+      </div>
+      <div class="sidebar-menu">
+        <a href="/teacher/" class="menu-item">
+          <span class="menu-icon">🏠</span>
+          <span>대시보드</span>
+        </a>
+        <a href="/teacher/classes.html" class="menu-item active">
+          <span class="menu-icon">📚</span>
+          <span>내 수업</span>
+        </a>
+        <a href="/teacher/students.html" class="menu-item">
+          <span class="menu-icon">👨‍🎓</span>
+          <span>학생 관리</span>
+        </a>
+        <a href="/teacher/attendance.html" class="menu-item">
+          <span class="menu-icon">✅</span>
+          <span>출석 체크</span>
+        </a>
+        <a href="/teacher/makeup.html" class="menu-item">
+          <span class="menu-icon">🔄</span>
+          <span>보강 관리</span>
+        </a>
+        <a href="/teacher/homework.html" class="menu-item">
+          <span class="menu-icon">📝</span>
+          <span>숙제 관리</span>
+        </a>
+        <a href="/teacher/messages.html" class="menu-item">
+          <span class="menu-icon">💬</span>
+          <span>메시지</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">내 수업</h1>
+          <p class="page-desc">담당 수업을 관리하세요</p>
+        </div>
+      </div>
+
+      <div class="class-grid" id="classGrid">
+        <div style="grid-column: 1/-1; text-align: center; color: var(--gray-400); padding: 40px;">
+          로딩 중...
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academyId = null;
+    let teacherId = null;
+    let myClasses = [];
+    const todayDay = ['일', '월', '화', '수', '목', '금', '토'][new Date().getDay()];
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+
+      if (savedUser.type !== 'teacher') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      academyId = savedUser.academyId;
+      teacherId = savedUser.staffId || savedUser.id;
+
+      document.getElementById('academyName').textContent = savedAcademy.name || '학원';
+      document.getElementById('loadingPage').style.display = 'none';
+
+      await loadClasses();
+    }
+
+    async function loadClasses() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/classes?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          myClasses = data.classes.filter(c => c.teacherId === teacherId);
+          renderClasses();
+        }
+      } catch (error) {
+        console.error('Load classes error:', error);
+      }
+    }
+
+    function renderClasses() {
+      const grid = document.getElementById('classGrid');
+
+      if (myClasses.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <div class="empty-state-icon">📚</div>
+            <div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 8px;">담당 수업이 없습니다</div>
+            <div style="font-size: 0.9rem;">학원 관리자에게 수업 배정을 요청하세요</div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = myClasses.map(cls => {
+        const days = cls.days || [];
+        const dayBadges = ['월', '화', '수', '목', '금', '토', '일'].map(day => {
+          if (days.includes(day)) {
+            return `<div class="day-badge ${day === todayDay ? 'today' : ''}">${day}</div>`;
+          }
+          return '';
+        }).join('');
+
+        return `
+          <div class="class-card">
+            <div class="class-header">
+              <div class="class-name">${cls.name}</div>
+              <div class="class-schedule">
+                <span class="schedule-badge">
+                  ${cls.startTime || '00:00'} ~ ${cls.endTime || '00:00'}
+                </span>
+              </div>
+              <div class="day-badges">${dayBadges}</div>
+            </div>
+            <div class="class-body">
+              <div class="class-stats">
+                <div class="class-stat">
+                  <div class="class-stat-value">${cls.studentCount || 0}</div>
+                  <div class="class-stat-label">학생 수</div>
+                </div>
+                <div class="class-stat">
+                  <div class="class-stat-value">${cls.tuitionFee ? (cls.tuitionFee / 10000).toFixed(0) + '만' : '-'}</div>
+                  <div class="class-stat-label">수강료</div>
+                </div>
+                <div class="class-stat">
+                  <div class="class-stat-value">${days.length}</div>
+                  <div class="class-stat-label">주 수업</div>
+                </div>
+              </div>
+              <div class="class-actions">
+                <a href="/teacher/attendance.html?classId=${cls.id}" class="btn btn-primary">출석 체크</a>
+                <a href="/teacher/homework.html?classId=${cls.id}" class="btn btn-secondary">숙제 관리</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>플랫폼 관리 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #667eea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray-100);
+      min-height: 100vh;
+      color: var(--gray-800);
+    }
+
+    .header {
+      background: var(--gray-900);
+      color: white;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .admin-badge {
+      background: var(--error);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .admin-email {
+      font-size: 0.9rem;
+      color: var(--gray-400);
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid var(--gray-700);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .logout-btn:hover {
+      background: var(--gray-800);
+      border-color: var(--gray-600);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      color: var(--gray-500);
+      font-size: 0.95rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--gray-200);
+    }
+
+    .stat-card.highlight {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .stat-card:not(.highlight) .stat-icon {
+      background: var(--gray-100);
+      color: var(--gray-600);
+    }
+
+    .stat-card.highlight .stat-icon {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .stat-change {
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-card:not(.highlight) .stat-change.up { color: var(--success); }
+    .stat-card:not(.highlight) .stat-change.down { color: var(--error); }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .card-body { padding: 0; }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      background: var(--gray-50);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 10px 16px;
+      gap: 10px;
+      flex: 1;
+      max-width: 300px;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+      flex: 1;
+      font-family: inherit;
+    }
+
+    .search-box input::placeholder { color: var(--gray-400); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    .academy-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .academy-item {
+      display: flex;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      gap: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .academy-item:hover { background: var(--gray-50); }
+    .academy-item:last-child { border-bottom: none; }
+
+    .academy-avatar {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .academy-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .academy-name {
+      font-weight: 700;
+      color: var(--gray-900);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .academy-meta {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      display: flex;
+      gap: 16px;
+    }
+
+    .academy-code {
+      font-family: monospace;
+      background: var(--gray-100);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--gray-600);
+      font-weight: 600;
+    }
+
+    .academy-stats {
+      display: flex;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .academy-stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .academy-stat-label {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-success { background: #d1fae5; color: #065f46; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-error { background: #fee2e2; color: #991b1b; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--gray-500);
+    }
+
+    .loading-page {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(20px);
+      transition: transform 0.2s;
+    }
+
+    .modal-overlay.active .modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--gray-400);
+      border-radius: 8px;
+    }
+
+    .modal-close:hover { background: var(--gray-100); }
+    .modal-body { padding: 24px; }
+
+    .form-group { margin-bottom: 20px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-hint {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 6px;
+    }
+
+    .modal-footer {
+      padding: 0 24px 24px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .academy-stats { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .header { padding: 0 16px; }
+      .header-right .admin-email { display: none; }
+      .container { padding: 16px; }
+      .stats-grid { gap: 12px; }
+      .stat-card { padding: 20px; }
+      .stat-value { font-size: 1.6rem; }
+      .toolbar {
+        flex-direction: column;
+      }
+      .search-box { max-width: none; }
+      .academy-item { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">Flow Mate</div>
+      <span class="admin-badge">SUPER ADMIN</span>
+      <span class="admin-badge" id="envBadge" style="display: none; background: var(--warning); cursor: pointer;" onclick="showEnvModal()">TEST MODE</span>
+      <nav style="display: flex; gap: 8px; margin-left: 40px;">
+        <a href="/superadmin/" style="color: white; background: var(--gray-700); padding: 8px 16px; text-decoration: none; border-radius: 8px; font-weight: 500; font-size: 0.9rem;">대시보드</a>
+        <a href="/superadmin/subscriptions.html" style="color: var(--gray-400); padding: 8px 16px; text-decoration: none; border-radius: 8px; font-weight: 500; font-size: 0.9rem;">구독 관리</a>
+        <a href="/superadmin/logs.html" style="color: var(--gray-400); padding: 8px 16px; text-decoration: none; border-radius: 8px; font-weight: 500; font-size: 0.9rem;">활동 로그</a>
+        <a href="#" onclick="showEnvModal(); return false;" style="color: var(--gray-400); padding: 8px 16px; text-decoration: none; border-radius: 8px; font-weight: 500; font-size: 0.9rem;">환경 설정</a>
+      </nav>
+    </div>
+    <div class="header-right">
+      <span class="admin-email" id="adminEmail">admin@flowmate.com</span>
+      <button class="logout-btn" id="logoutBtn">로그아웃</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">플랫폼 대시보드</h1>
+      <p class="page-subtitle">Flow Mate 전체 현황</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card highlight">
+        <div class="stat-icon">A</div>
+        <div class="stat-label">전체 학원</div>
+        <div class="stat-value" id="totalAcademies">0</div>
+        <div class="stat-change">이번 달 +1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">S</div>
+        <div class="stat-label">전체 학생</div>
+        <div class="stat-value" id="totalStudents">0</div>
+        <div class="stat-change up">+12 이번 달</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">T</div>
+        <div class="stat-label">전체 강사</div>
+        <div class="stat-value" id="totalTeachers">0</div>
+        <div class="stat-change up">+2 이번 달</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">$</div>
+        <div class="stat-label">이번 달 매출</div>
+        <div class="stat-value" id="monthlyRevenue">0</div>
+        <div class="stat-change up">+15%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">학원 목록</h2>
+        <button class="btn btn-primary" onclick="showAddModal()">+ 학원 추가</button>
+      </div>
+      <div class="card-body">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="학원명 또는 코드 검색">
+          </div>
+        </div>
+        <div class="academy-list" id="academyList">
+          <div class="academy-item">
+            <div class="academy-avatar">A</div>
+            <div class="academy-info">
+              <div class="academy-name">애플영어학원</div>
+              <div class="academy-meta">
+                <span>apple@flowmate.com</span>
+                <span>02-1234-5678</span>
+              </div>
+            </div>
+            <div class="academy-code">APPLE</div>
+            <div class="academy-stats">
+              <div>
+                <div class="academy-stat-value">24</div>
+                <div class="academy-stat-label">학생</div>
+              </div>
+              <div>
+                <div class="academy-stat-value">2</div>
+                <div class="academy-stat-label">강사</div>
+              </div>
+            </div>
+            <span class="badge badge-success">정상</span>
+            <button class="btn btn-secondary btn-sm">관리</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Academy Modal -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">학원 추가</h2>
+        <button class="modal-close" onclick="hideAddModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="addAcademyForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">학원 코드 *</label>
+            <input type="text" class="form-input" name="code" required placeholder="영문 대문자 (예: APPLE)" pattern="[A-Za-z]{2,10}" style="text-transform: uppercase;">
+            <p class="form-hint">2~10자 영문 대문자, 변경 불가</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">학원명 *</label>
+            <input type="text" class="form-input" name="name" required placeholder="학원 이름">
+          </div>
+          <div class="form-group">
+            <label class="form-label">관리자 이메일 *</label>
+            <input type="email" class="form-input" name="adminEmail" required placeholder="admin@academy.com">
+            <p class="form-hint">학원 관리자 로그인 계정</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">관리자 이름</label>
+            <input type="text" class="form-input" name="adminName" placeholder="관리자">
+          </div>
+          <div class="form-group">
+            <label class="form-label">대표 전화번호</label>
+            <input type="tel" class="form-input" name="phone" placeholder="02-0000-0000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">주소</label>
+            <input type="text" class="form-input" name="address" placeholder="학원 주소">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="hideAddModal()">취소</button>
+          <button type="submit" class="btn btn-primary" id="addSubmitBtn">추가</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Academy Detail Modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2 class="modal-title">학원 상세</h2>
+        <button class="modal-close" onclick="hideDetailModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="detailContent">
+        <!-- 동적 생성 -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hideDetailModal()">닫기</button>
+        <button type="button" class="btn btn-primary" id="editAcademyBtn" onclick="showEditMode()">수정</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Academy Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">학원 수정</h2>
+        <button class="modal-close" onclick="hideEditModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="editAcademyForm">
+        <input type="hidden" name="academyId" id="editAcademyId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">학원 코드</label>
+            <input type="text" class="form-input" id="editCode" disabled style="background: var(--gray-100);">
+            <p class="form-hint">학원 코드는 변경할 수 없습니다</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label">학원명 *</label>
+            <input type="text" class="form-input" name="name" id="editName" required placeholder="학원 이름">
+          </div>
+          <div class="form-group">
+            <label class="form-label">대표 전화번호</label>
+            <input type="tel" class="form-input" name="phone" id="editPhone" placeholder="02-0000-0000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">주소</label>
+            <input type="text" class="form-input" name="address" id="editAddress" placeholder="학원 주소">
+          </div>
+          <div class="form-group">
+            <label class="form-label">상태</label>
+            <select class="form-input" name="status" id="editStatus">
+              <option value="active">정상</option>
+              <option value="suspended">정지</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" style="background: var(--error); color: white;" onclick="confirmDeleteAcademy()">삭제</button>
+          <div style="flex: 1;"></div>
+          <button type="button" class="btn btn-secondary" onclick="hideEditModal()">취소</button>
+          <button type="submit" class="btn btn-primary" id="editSubmitBtn">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Success Modal (for showing temp password) -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal" style="max-width: 450px;">
+      <div class="modal-header">
+        <h2 class="modal-title">학원 생성 완료</h2>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 16px;">✅</div>
+        <p style="margin-bottom: 20px; color: var(--gray-600);">학원이 성공적으로 생성되었습니다.</p>
+        <div style="background: var(--gray-100); border-radius: 12px; padding: 20px; text-align: left;">
+          <p style="font-size: 0.9rem; color: var(--gray-500); margin-bottom: 8px;">관리자 로그인 정보</p>
+          <p style="font-weight: 600; margin-bottom: 4px;">이메일: <span id="createdEmail">-</span></p>
+          <p style="font-weight: 600; color: var(--primary);">임시 비밀번호: <span id="createdPassword">-</span></p>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warning); margin-top: 16px;">⚠️ 임시 비밀번호는 다시 확인할 수 없습니다. 꼭 저장해주세요!</p>
+      </div>
+      <div class="modal-footer" style="justify-content: center;">
+        <button type="button" class="btn btn-primary" onclick="hideSuccessModal()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Environment Settings Modal -->
+  <div class="modal-overlay" id="envModal">
+    <div class="modal" style="max-width: 550px;">
+      <div class="modal-header">
+        <h2 class="modal-title">환경 설정</h2>
+        <button class="modal-close" onclick="hideEnvModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="background: var(--gray-100); border-radius: 12px; padding: 16px; margin-bottom: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 600; color: var(--gray-800);">현재 환경</div>
+              <div style="font-size: 0.9rem; color: var(--gray-500);" id="envCurrentMode">확인 중...</div>
+            </div>
+            <div id="envModeIndicator" style="width: 12px; height: 12px; border-radius: 50%; background: var(--gray-400);"></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 24px;">
+          <div style="font-weight: 600; margin-bottom: 12px;">환경 모드 전환</div>
+          <div style="display: flex; gap: 12px;">
+            <button class="btn btn-secondary" style="flex: 1;" id="setTestModeBtn" onclick="setEnvironmentMode('test')">
+              테스트 모드
+            </button>
+            <button class="btn btn-secondary" style="flex: 1;" id="setProdModeBtn" onclick="setEnvironmentMode('production')">
+              프로덕션 모드
+            </button>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--gray-200); padding-top: 24px;">
+          <div style="font-weight: 600; margin-bottom: 12px;">테스트 데이터 관리</div>
+          <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+            <button class="btn btn-primary" style="flex: 1;" id="resetTestDataBtn" onclick="resetTestData()">
+              테스트 데이터 초기화
+            </button>
+            <button class="btn" style="flex: 1; background: var(--error); color: white;" id="clearTestDataBtn" onclick="clearTestData()">
+              테스트 데이터 삭제
+            </button>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--gray-500);">
+            테스트 데이터 초기화 시 샘플 학원, 학생, 강사 데이터가 생성됩니다.
+          </p>
+        </div>
+
+        <div id="testAccountsSection" style="border-top: 1px solid var(--gray-200); padding-top: 24px; margin-top: 24px; display: none;">
+          <div style="font-weight: 600; margin-bottom: 12px;">테스트 계정 정보</div>
+          <table style="width: 100%; font-size: 0.9rem; border-collapse: collapse;">
+            <thead>
+              <tr style="text-align: left; border-bottom: 1px solid var(--gray-200);">
+                <th style="padding: 8px 0;">역할</th>
+                <th style="padding: 8px 0;">로그인 ID</th>
+                <th style="padding: 8px 0;">비밀번호</th>
+              </tr>
+            </thead>
+            <tbody id="testAccountsTable">
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="hideEnvModal()">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academies = [];
+
+    async function checkAuth() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+
+      if (savedUser.type !== 'superadmin') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      if (savedUser.email) {
+        document.getElementById('adminEmail').textContent = savedUser.email;
+      }
+
+      document.getElementById('loadingPage').style.display = 'none';
+      loadData();
+      checkEnvironment();
+    }
+
+    async function loadData() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/superadmin/academies', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          academies = data.academies || [];
+
+          // 통계 계산
+          const totalStudents = academies.reduce((sum, a) => sum + (a.studentCount || 0), 0);
+          const totalTeachers = academies.reduce((sum, a) => sum + (a.teacherCount || 0), 0);
+
+          document.getElementById('totalAcademies').textContent = academies.length;
+          document.getElementById('totalStudents').textContent = totalStudents;
+          document.getElementById('totalTeachers').textContent = totalTeachers;
+          document.getElementById('monthlyRevenue').textContent = '0원';
+
+          renderAcademies();
+        }
+      } catch (error) {
+        console.error('Load data error:', error);
+        // Fallback to mock data
+        academies = [];
+        renderAcademies();
+      }
+    }
+
+    function renderAcademies() {
+      const list = document.getElementById('academyList');
+      if (academies.length === 0) {
+        list.innerHTML = '<div class="empty-state">등록된 학원이 없습니다</div>';
+        return;
+      }
+      list.innerHTML = academies.map(a => {
+        const studentCount = a.studentCount || a.stats?.studentCount || 0;
+        const teacherCount = a.teacherCount || a.stats?.staffCount || 0;
+        // Store counts for detail view
+        a.studentCount = studentCount;
+        a.teacherCount = teacherCount;
+        return `
+        <div class="academy-item" onclick="manageAcademy('${a.id}')">
+          <div class="academy-avatar">${a.name.charAt(0)}</div>
+          <div class="academy-info">
+            <div class="academy-name">${a.name}</div>
+            <div class="academy-meta">
+              <span>${a.adminEmail || '-'}</span>
+              <span>${a.phone || '-'}</span>
+            </div>
+          </div>
+          <div class="academy-code">${a.code}</div>
+          <div class="academy-stats">
+            <div>
+              <div class="academy-stat-value">${studentCount}</div>
+              <div class="academy-stat-label">학생</div>
+            </div>
+            <div>
+              <div class="academy-stat-value">${teacherCount}</div>
+              <div class="academy-stat-label">강사</div>
+            </div>
+          </div>
+          <span class="badge ${a.status === 'active' ? 'badge-success' : 'badge-warning'}">
+            ${a.status === 'active' ? '정상' : '정지'}
+          </span>
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); manageAcademy('${a.id}')">관리</button>
+        </div>
+      `}).join('');
+    }
+
+    let selectedAcademy = null;
+
+    function showAddModal() {
+      document.getElementById('addModal').classList.add('active');
+    }
+
+    function hideAddModal() {
+      document.getElementById('addModal').classList.remove('active');
+      document.getElementById('addAcademyForm').reset();
+    }
+
+    function hideDetailModal() {
+      document.getElementById('detailModal').classList.remove('active');
+      selectedAcademy = null;
+    }
+
+    function hideEditModal() {
+      document.getElementById('editModal').classList.remove('active');
+    }
+
+    function hideSuccessModal() {
+      document.getElementById('successModal').classList.remove('active');
+      loadData();
+    }
+
+    async function manageAcademy(academyId) {
+      selectedAcademy = academies.find(a => a.id === academyId);
+      if (!selectedAcademy) return;
+
+      const content = document.getElementById('detailContent');
+      content.innerHTML = `
+        <div style="margin-bottom: 24px;">
+          <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+            <div class="academy-avatar" style="width: 64px; height: 64px; font-size: 1.5rem;">${selectedAcademy.name.charAt(0)}</div>
+            <div>
+              <div style="font-size: 1.3rem; font-weight: 700; color: var(--gray-900);">${selectedAcademy.name}</div>
+              <div class="academy-code" style="margin-top: 6px;">${selectedAcademy.code}</div>
+            </div>
+          </div>
+        </div>
+        <div style="display: grid; gap: 16px;">
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--gray-100);">
+            <span style="color: var(--gray-500);">관리자 이메일</span>
+            <span style="font-weight: 500;">${selectedAcademy.adminEmail || '-'}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--gray-100);">
+            <span style="color: var(--gray-500);">전화번호</span>
+            <span style="font-weight: 500;">${selectedAcademy.phone || '-'}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--gray-100);">
+            <span style="color: var(--gray-500);">주소</span>
+            <span style="font-weight: 500;">${selectedAcademy.address || '-'}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--gray-100);">
+            <span style="color: var(--gray-500);">학생 수</span>
+            <span style="font-weight: 500;">${selectedAcademy.studentCount || selectedAcademy.stats?.studentCount || 0}명</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--gray-100);">
+            <span style="color: var(--gray-500);">강사 수</span>
+            <span style="font-weight: 500;">${selectedAcademy.teacherCount || selectedAcademy.stats?.staffCount || 0}명</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--gray-100);">
+            <span style="color: var(--gray-500);">상태</span>
+            <span class="badge ${selectedAcademy.status === 'active' ? 'badge-success' : 'badge-warning'}">${selectedAcademy.status === 'active' ? '정상' : '정지'}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 12px 0;">
+            <span style="color: var(--gray-500);">생성일</span>
+            <span style="font-weight: 500;">${selectedAcademy.createdAt ? new Date(selectedAcademy.createdAt).toLocaleDateString('ko-KR') : '-'}</span>
+          </div>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.add('active');
+    }
+
+    function showEditMode() {
+      if (!selectedAcademy) return;
+
+      document.getElementById('editAcademyId').value = selectedAcademy.id;
+      document.getElementById('editCode').value = selectedAcademy.code;
+      document.getElementById('editName').value = selectedAcademy.name;
+      document.getElementById('editPhone').value = selectedAcademy.phone || '';
+      document.getElementById('editAddress').value = selectedAcademy.address || '';
+      document.getElementById('editStatus').value = selectedAcademy.status || 'active';
+
+      hideDetailModal();
+      document.getElementById('editModal').classList.add('active');
+    }
+
+    async function confirmDeleteAcademy() {
+      if (!selectedAcademy) return;
+
+      if (!confirm(`정말 "${selectedAcademy.name}" 학원을 삭제하시겠습니까?\n\n삭제된 학원은 복구할 수 없습니다.`)) {
+        return;
+      }
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/superadmin/academies?academyId=${selectedAcademy.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          alert('학원이 삭제되었습니다.');
+          hideEditModal();
+          loadData();
+        } else {
+          alert(data.message || '삭제 중 오류가 발생했습니다.');
+        }
+      } catch (error) {
+        console.error('Delete error:', error);
+        alert('삭제 중 오류가 발생했습니다.');
+      }
+    }
+
+    document.getElementById('addAcademyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('addSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '처리 중...';
+
+      const form = e.target;
+      const formData = new FormData(form);
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/superadmin/academies', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            code: formData.get('code').toUpperCase(),
+            name: formData.get('name'),
+            adminEmail: formData.get('adminEmail'),
+            adminName: formData.get('adminName') || '관리자',
+            phone: formData.get('phone') || null,
+            address: formData.get('address') || null
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          hideAddModal();
+          // Show success modal with temp password
+          document.getElementById('createdEmail').textContent = data.admin.email;
+          document.getElementById('createdPassword').textContent = data.admin.tempPassword;
+          document.getElementById('successModal').classList.add('active');
+        } else {
+          alert(data.message || '학원 생성 중 오류가 발생했습니다.');
+        }
+      } catch (error) {
+        console.error('Create academy error:', error);
+        alert('학원 생성 중 오류가 발생했습니다.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '추가';
+      }
+    });
+
+    document.getElementById('editAcademyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('editSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+
+      const form = e.target;
+      const formData = new FormData(form);
+      const academyId = formData.get('academyId');
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/superadmin/academies?academyId=${academyId}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: formData.get('name'),
+            phone: formData.get('phone') || null,
+            address: formData.get('address') || null,
+            status: formData.get('status')
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          alert('학원 정보가 수정되었습니다.');
+          hideEditModal();
+          loadData();
+        } else {
+          alert(data.message || '수정 중 오류가 발생했습니다.');
+        }
+      } catch (error) {
+        console.error('Update academy error:', error);
+        alert('수정 중 오류가 발생했습니다.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '저장';
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      const filtered = academies.filter(a =>
+        a.name.toLowerCase().includes(query) ||
+        a.code.toLowerCase().includes(query)
+      );
+      renderFilteredAcademies(filtered);
+    });
+
+    function renderFilteredAcademies(filtered) {
+      const list = document.getElementById('academyList');
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty-state">검색 결과가 없습니다</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(a => {
+        const studentCount = a.studentCount || a.stats?.studentCount || 0;
+        const teacherCount = a.teacherCount || a.stats?.staffCount || 0;
+        return `
+        <div class="academy-item" onclick="manageAcademy('${a.id}')">
+          <div class="academy-avatar">${a.name.charAt(0)}</div>
+          <div class="academy-info">
+            <div class="academy-name">${a.name}</div>
+            <div class="academy-meta">
+              <span>${a.adminEmail || '-'}</span>
+              <span>${a.phone || '-'}</span>
+            </div>
+          </div>
+          <div class="academy-code">${a.code}</div>
+          <div class="academy-stats">
+            <div>
+              <div class="academy-stat-value">${studentCount}</div>
+              <div class="academy-stat-label">학생</div>
+            </div>
+            <div>
+              <div class="academy-stat-value">${teacherCount}</div>
+              <div class="academy-stat-label">강사</div>
+            </div>
+          </div>
+          <span class="badge ${a.status === 'active' ? 'badge-success' : 'badge-warning'}">
+            ${a.status === 'active' ? '정상' : '정지'}
+          </span>
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); manageAcademy('${a.id}')">관리</button>
+        </div>
+      `}).join('');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    // Environment Management
+    let currentEnvMode = 'production';
+
+    function showEnvModal() {
+      document.getElementById('envModal').classList.add('active');
+      loadEnvironmentSettings();
+    }
+
+    function hideEnvModal() {
+      document.getElementById('envModal').classList.remove('active');
+    }
+
+    async function loadEnvironmentSettings() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/superadmin/environment', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          currentEnvMode = data.environment.mode;
+          updateEnvUI(data.environment, data.testAccounts);
+        }
+      } catch (error) {
+        console.error('Load environment error:', error);
+      }
+    }
+
+    function updateEnvUI(env, testAccounts) {
+      const modeText = env.mode === 'test' ? '테스트 모드' : '프로덕션 모드';
+      const modeColor = env.mode === 'test' ? 'var(--warning)' : 'var(--success)';
+
+      document.getElementById('envCurrentMode').textContent = modeText;
+      document.getElementById('envModeIndicator').style.background = modeColor;
+
+      // Update header badge
+      const envBadge = document.getElementById('envBadge');
+      if (env.mode === 'test') {
+        envBadge.style.display = 'inline-block';
+      } else {
+        envBadge.style.display = 'none';
+      }
+
+      // Update button states
+      document.getElementById('setTestModeBtn').style.background =
+        env.mode === 'test' ? 'var(--primary)' : '';
+      document.getElementById('setTestModeBtn').style.color =
+        env.mode === 'test' ? 'white' : '';
+      document.getElementById('setProdModeBtn').style.background =
+        env.mode === 'production' ? 'var(--success)' : '';
+      document.getElementById('setProdModeBtn').style.color =
+        env.mode === 'production' ? 'white' : '';
+
+      // Show test accounts if in test mode
+      const testAccountsSection = document.getElementById('testAccountsSection');
+      const testAccountsTable = document.getElementById('testAccountsTable');
+
+      if (env.mode === 'test' && testAccounts && testAccounts.length > 0) {
+        testAccountsSection.style.display = 'block';
+        testAccountsTable.innerHTML = testAccounts.map(acc => `
+          <tr style="border-bottom: 1px solid var(--gray-100);">
+            <td style="padding: 8px 0;">${acc.role}</td>
+            <td style="padding: 8px 0; font-family: monospace;">${acc.loginId}</td>
+            <td style="padding: 8px 0; font-family: monospace;">${acc.password}</td>
+          </tr>
+        `).join('');
+      } else {
+        testAccountsSection.style.display = 'none';
+      }
+    }
+
+    async function setEnvironmentMode(mode) {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/superadmin/environment', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ action: 'setMode', mode })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          alert(data.message);
+          loadEnvironmentSettings();
+        } else {
+          alert(data.message || '모드 변경 중 오류가 발생했습니다.');
+        }
+      } catch (error) {
+        console.error('Set mode error:', error);
+        alert('모드 변경 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function resetTestData() {
+      if (!confirm('테스트 데이터를 초기화하시겠습니까?\n\n샘플 학원, 학생, 강사 데이터가 생성됩니다.')) {
+        return;
+      }
+
+      const btn = document.getElementById('resetTestDataBtn');
+      btn.disabled = true;
+      btn.textContent = '처리 중...';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/superadmin/environment', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ action: 'resetTestData' })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          alert(data.message);
+          loadEnvironmentSettings();
+          loadData(); // Refresh academy list
+        } else {
+          alert(data.message || '데이터 초기화 중 오류가 발생했습니다.');
+        }
+      } catch (error) {
+        console.error('Reset test data error:', error);
+        alert('데이터 초기화 중 오류가 발생했습니다.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '테스트 데이터 초기화';
+      }
+    }
+
+    async function clearTestData() {
+      if (!confirm('테스트 데이터를 삭제하시겠습니까?\n\n삭제된 데이터는 복구할 수 없습니다.')) {
+        return;
+      }
+
+      const btn = document.getElementById('clearTestDataBtn');
+      btn.disabled = true;
+      btn.textContent = '삭제 중...';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/superadmin/environment', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ action: 'clearTestData' })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          alert(data.message);
+          loadEnvironmentSettings();
+          loadData(); // Refresh academy list
+        } else {
+          alert(data.message || '데이터 삭제 중 오류가 발생했습니다.');
+        }
+      } catch (error) {
+        console.error('Clear test data error:', error);
+        alert('데이터 삭제 중 오류가 발생했습니다.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '테스트 데이터 삭제';
+      }
+    }
+
+    // Initial load of environment settings
+    async function checkEnvironment() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/superadmin/environment', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.environment.mode === 'test') {
+          document.getElementById('envBadge').style.display = 'inline-block';
+        }
+      } catch (error) {
+        // Ignore errors on initial check
+      }
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>

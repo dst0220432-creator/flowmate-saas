@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>출석 체크 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .class-selector {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .class-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .class-tab {
+      padding: 12px 20px;
+      background: var(--gray-100);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .class-tab.active {
+      background: rgba(102, 126, 234, 0.1);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .student-list {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--gray-200);
+    }
+    .student-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .student-item:last-child { border-bottom: none; }
+    .student-avatar {
+      width: 48px;
+      height: 48px;
+      background: var(--primary);
+      color: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .student-info { flex: 1; }
+    .student-name { font-weight: 600; color: var(--gray-900); }
+    .student-id { font-size: 0.85rem; color: var(--gray-500); }
+    .attendance-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .att-btn {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--gray-200);
+      background: white;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .att-btn.present { border-color: #10b981; background: #d1fae5; color: #065f46; }
+    .att-btn.late { border-color: #f59e0b; background: #fef3c7; color: #92400e; }
+    .att-btn.absent { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+    .att-btn:hover { transform: scale(1.05); }
+
+    .save-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--gray-200);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      z-index: 100;
+    }
+    @media (min-width: 768px) {
+      .save-bar { left: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">Flow Mate</div>
+        <div class="academy-name" id="academyName">학원명</div>
+      </div>
+      <div class="sidebar-menu">
+        <a href="/teacher/" class="menu-item">
+          <span class="menu-icon">🏠</span>
+          <span>대시보드</span>
+        </a>
+        <a href="/teacher/classes.html" class="menu-item">
+          <span class="menu-icon">📚</span>
+          <span>내 수업</span>
+        </a>
+        <a href="/teacher/students.html" class="menu-item">
+          <span class="menu-icon">👨‍🎓</span>
+          <span>학생 관리</span>
+        </a>
+        <a href="/teacher/attendance.html" class="menu-item active">
+          <span class="menu-icon">✅</span>
+          <span>출석 체크</span>
+        </a>
+        <a href="/teacher/makeup.html" class="menu-item">
+          <span class="menu-icon">🔄</span>
+          <span>보강 관리</span>
+        </a>
+        <a href="/teacher/homework.html" class="menu-item">
+          <span class="menu-icon">📝</span>
+          <span>숙제 관리</span>
+        </a>
+        <a href="/teacher/messages.html" class="menu-item">
+          <span class="menu-icon">💬</span>
+          <span>메시지</span>
+        </a>
+      </div>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </nav>
+
+    <main class="main-content" style="padding-bottom: 100px;">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">출석 체크</h1>
+          <p class="page-desc" id="todayDate">-</p>
+        </div>
+      </div>
+
+      <div class="class-selector">
+        <div style="margin-bottom: 12px; font-weight: 600; color: var(--gray-700);">수업 선택</div>
+        <div class="class-tabs" id="classTabs">
+          <div style="color: var(--gray-400);">로딩 중...</div>
+        </div>
+      </div>
+
+      <div class="student-list" id="studentList">
+        <div class="student-item" style="justify-content: center; color: var(--gray-400);">
+          수업을 선택하세요
+        </div>
+      </div>
+
+      <div class="save-bar">
+        <button class="btn btn-secondary" onclick="resetAttendance()">초기화</button>
+        <button class="btn btn-primary" id="saveBtn" onclick="saveAttendance()">저장하기</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let academyId = null;
+    let teacherId = null;
+    let myClasses = [];
+    let currentClassId = null;
+    let students = [];
+    let attendanceData = {};
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      const savedAcademy = JSON.parse(localStorage.getItem('flowmate_academy') || '{}');
+
+      if (savedUser.type !== 'teacher') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      academyId = savedUser.academyId;
+      teacherId = savedUser.staffId || savedUser.id;
+
+      document.getElementById('academyName').textContent = savedAcademy.name || '학원';
+
+      const today = new Date();
+      document.getElementById('todayDate').textContent = today.toLocaleDateString('ko-KR', {
+        year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+      });
+
+      document.getElementById('loadingPage').style.display = 'none';
+
+      await loadClasses();
+
+      // URL에서 classId 파라미터 확인
+      const urlParams = new URLSearchParams(window.location.search);
+      const classId = urlParams.get('classId');
+      if (classId) {
+        selectClass(classId);
+      }
+    }
+
+    async function loadClasses() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/classes?academyId=${academyId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          myClasses = data.classes.filter(c => c.teacherId === teacherId);
+          renderClassTabs();
+        }
+      } catch (error) {
+        console.error('Load classes error:', error);
+      }
+    }
+
+    function renderClassTabs() {
+      const container = document.getElementById('classTabs');
+
+      if (myClasses.length === 0) {
+        container.innerHTML = '<div style="color: var(--gray-400);">담당 수업이 없습니다</div>';
+        return;
+      }
+
+      container.innerHTML = myClasses.map(cls => `
+        <button class="class-tab ${currentClassId === cls.id ? 'active' : ''}" onclick="selectClass('${cls.id}')">
+          ${cls.name}
+        </button>
+      `).join('');
+    }
+
+    async function selectClass(classId) {
+      currentClassId = classId;
+      renderClassTabs();
+      await loadStudents();
+    }
+
+    async function loadStudents() {
+      if (!currentClassId) return;
+
+      const container = document.getElementById('studentList');
+      container.innerHTML = '<div class="student-item" style="justify-content: center; color: var(--gray-400);">로딩 중...</div>';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/students?academyId=${academyId}&classId=${currentClassId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          students = data.students || [];
+          attendanceData = {};
+          students.forEach(s => attendanceData[s.id] = null);
+          renderStudents();
+        }
+      } catch (error) {
+        console.error('Load students error:', error);
+      }
+    }
+
+    function renderStudents() {
+      const container = document.getElementById('studentList');
+
+      if (students.length === 0) {
+        container.innerHTML = '<div class="student-item" style="justify-content: center; color: var(--gray-400);">등록된 학생이 없습니다</div>';
+        return;
+      }
+
+      container.innerHTML = students.map(s => `
+        <div class="student-item">
+          <div class="student-avatar">${(s.studentName || s.name || '?').charAt(0)}</div>
+          <div class="student-info">
+            <div class="student-name">${s.studentName || s.name}</div>
+            <div class="student-id">${s.localId || ''}</div>
+          </div>
+          <div class="attendance-btns">
+            <button class="att-btn ${attendanceData[s.id] === 'present' ? 'present' : ''}"
+                    onclick="setAttendance('${s.id}', 'present')">출</button>
+            <button class="att-btn ${attendanceData[s.id] === 'late' ? 'late' : ''}"
+                    onclick="setAttendance('${s.id}', 'late')">지</button>
+            <button class="att-btn ${attendanceData[s.id] === 'absent' ? 'absent' : ''}"
+                    onclick="setAttendance('${s.id}', 'absent')">결</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setAttendance(studentId, status) {
+      attendanceData[studentId] = attendanceData[studentId] === status ? null : status;
+      renderStudents();
+    }
+
+    function resetAttendance() {
+      students.forEach(s => attendanceData[s.id] = null);
+      renderStudents();
+    }
+
+    async function saveAttendance() {
+      const records = Object.entries(attendanceData)
+        .filter(([id, status]) => status !== null)
+        .map(([studentId, status]) => ({ studentId, status }));
+
+      if (records.length === 0) {
+        alert('출석 체크된 학생이 없습니다');
+        return;
+      }
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const today = new Date().toISOString().split('T')[0];
+
+        const res = await fetch(`/api/academy/attendance/record?academyId=${academyId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            classId: currentClassId,
+            date: today,
+            records
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          alert('출석이 저장되었습니다');
+        } else {
+          alert(data.message || '저장 실패');
+        }
+      } catch (error) {
+        console.error('Save attendance error:', error);
+        alert('저장 중 오류가 발생했습니다');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '저장하기';
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await FlowMate.auth.signOut();
+      window.location.href = '/login.html';
+    });
+
+    init();
+  </script>
+</body>
+</html>

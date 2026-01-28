@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 도구 - Flow Mate</title>
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <style>
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .tool-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .tool-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool-card p {
+      margin: 0 0 16px 0;
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .tool-card .cost {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+    .credits-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .credits-box h2 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      opacity: 0.9;
+    }
+    .credits-box .balance {
+      font-size: 36px;
+      font-weight: 700;
+    }
+
+    /* 도구 모달 */
+    .tool-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .tool-modal.active {
+      display: flex;
+    }
+    .tool-modal-content {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 32px;
+    }
+    .tool-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .tool-modal-header h2 {
+      margin: 0;
+    }
+    .tool-modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #6b7280;
+    }
+    .tool-input-area {
+      margin-bottom: 20px;
+    }
+    .tool-input-area label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .tool-input-area textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      resize: vertical;
+    }
+    .tool-options {
+      margin-bottom: 20px;
+    }
+    .tool-options label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .tool-options select {
+      padding: 10px 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .tool-result {
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 20px;
+      white-space: pre-wrap;
+    }
+    .tool-result h4 {
+      margin: 0 0 12px 0;
+    }
+    .tool-result-item {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid #e5e7eb;
+    }
+    .btn-generate {
+      background: var(--primary-color, #4F46E5);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn-generate:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 상단 네비게이션 -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <a href="/academy/dashboard.html">Flow Mate</a>
+    </div>
+    <div class="nav-menu">
+      <a href="/academy/dashboard.html">대시보드</a>
+      <a href="/academy/students.html">학생관리</a>
+      <a href="/academy/classes.html">반관리</a>
+      <a href="/academy/attendance.html">출결관리</a>
+      <a href="/academy/tools.html" class="active">AI 도구</a>
+      <a href="/academy/settings.html">설정</a>
+    </div>
+    <div class="nav-user">
+      <span id="userName"></span>
+      <button onclick="logout()" class="btn-logout">로그아웃</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>AI 도구</h1>
+    </div>
+
+    <!-- 크레딧 현황 -->
+    <div class="credits-box">
+      <h2>AI 크레딧 잔액</h2>
+      <div class="balance"><span id="creditBalance">-</span> 크레딧</div>
+    </div>
+
+    <!-- 도구 목록 -->
+    <div class="tools-grid">
+      <!-- 변형문제 생성 -->
+      <div class="tool-card" onclick="openTool('variants')">
+        <h3>변형문제 생성</h3>
+        <p>영어 지문을 입력하면 수능형 5지선다 문제를 생성합니다.</p>
+        <div class="cost">크레딧: 8</div>
+      </div>
+
+      <!-- 문법 첨삭 -->
+      <div class="tool-card" onclick="openTool('grammar')">
+        <h3>문법 첨삭</h3>
+        <p>영어 에세이의 문법 오류를 교정하고 설명합니다.</p>
+        <div class="cost">크레딧: 3</div>
+      </div>
+
+      <!-- 문장 분석 -->
+      <div class="tool-card" onclick="openTool('sentence-analyzer')">
+        <h3>문장 분석</h3>
+        <p>영어 문장의 구조를 분석하고 핵심 어휘를 추출합니다.</p>
+        <div class="cost">크레딧: 3</div>
+      </div>
+
+      <!-- 월간 리포트 -->
+      <div class="tool-card" onclick="openTool('monthly-report')">
+        <h3>월간 리포트</h3>
+        <p>학생별 월간 성취 리포트를 자동으로 작성합니다.</p>
+        <div class="cost">크레딧: 4</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 변형문제 모달 -->
+  <div class="tool-modal" id="variantsModal">
+    <div class="tool-modal-content">
+      <div class="tool-modal-header">
+        <h2>변형문제 생성</h2>
+        <button class="tool-modal-close" onclick="closeModal('variantsModal')">&times;</button>
+      </div>
+      <div class="tool-input-area">
+        <label>영어 지문</label>
+        <textarea id="variantsText" placeholder="변형문제를 만들 영어 지문을 입력하세요..."></textarea>
+      </div>
+      <div class="tool-options">
+        <label>문제 유형</label>
+        <select id="variantsType">
+          <option value="a">글의 목적</option>
+          <option value="b">주제</option>
+          <option value="c">제목</option>
+          <option value="d">내용 불일치</option>
+          <option value="e">빈칸 추론</option>
+          <option value="g">문맥상 어휘</option>
+          <option value="h">무관한 문장</option>
+          <option value="i">어법 오류</option>
+          <option value="j">함축 의미</option>
+          <option value="k">문장 삽입</option>
+        </select>
+      </div>
+      <button class="btn-generate" onclick="generateVariants()">
+        <span class="btn-text">생성하기</span>
+        <span class="loading" style="display:none;"></span>
+      </button>
+      <div class="tool-result" id="variantsResult" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 문법 첨삭 모달 -->
+  <div class="tool-modal" id="grammarModal">
+    <div class="tool-modal-content">
+      <div class="tool-modal-header">
+        <h2>문법 첨삭</h2>
+        <button class="tool-modal-close" onclick="closeModal('grammarModal')">&times;</button>
+      </div>
+      <div class="tool-input-area">
+        <label>영어 에세이</label>
+        <textarea id="grammarEssay" placeholder="첨삭할 영어 에세이를 입력하세요..."></textarea>
+      </div>
+      <button class="btn-generate" onclick="generateGrammar()">
+        <span class="btn-text">첨삭하기</span>
+        <span class="loading" style="display:none;"></span>
+      </button>
+      <div class="tool-result" id="grammarResult" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 문장 분석 모달 -->
+  <div class="tool-modal" id="sentenceAnalyzerModal">
+    <div class="tool-modal-content">
+      <div class="tool-modal-header">
+        <h2>문장 분석</h2>
+        <button class="tool-modal-close" onclick="closeModal('sentenceAnalyzerModal')">&times;</button>
+      </div>
+      <div class="tool-input-area">
+        <label>영어 문단</label>
+        <textarea id="analyzerParagraph" placeholder="분석할 영어 문단을 입력하세요..."></textarea>
+      </div>
+      <button class="btn-generate" onclick="generateAnalysis()">
+        <span class="btn-text">분석하기</span>
+        <span class="loading" style="display:none;"></span>
+      </button>
+      <div class="tool-result" id="analyzerResult" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 월간 리포트 모달 -->
+  <div class="tool-modal" id="monthlyReportModal">
+    <div class="tool-modal-content">
+      <div class="tool-modal-header">
+        <h2>월간 리포트</h2>
+        <button class="tool-modal-close" onclick="closeModal('monthlyReportModal')">&times;</button>
+      </div>
+      <div class="tool-input-area">
+        <label>학생 이름</label>
+        <input type="text" id="reportStudent" placeholder="학생 이름" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:16px;">
+      </div>
+      <div class="tool-input-area">
+        <label>월 (YYYY-MM)</label>
+        <input type="month" id="reportMonth" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:16px;">
+      </div>
+      <div class="tool-input-area">
+        <label>평가 척도 (선택)</label>
+        <div id="scalesContainer" style="margin-bottom:16px;">
+          <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+            <input type="checkbox" id="scale_reading" checked>
+            <label for="scale_reading" style="width:100px;">독해력</label>
+            <input type="range" min="1" max="10" value="7" id="scale_reading_score" style="flex:1;">
+            <span id="scale_reading_value">7</span>/10
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+            <input type="checkbox" id="scale_vocab" checked>
+            <label for="scale_vocab" style="width:100px;">어휘력</label>
+            <input type="range" min="1" max="10" value="6" id="scale_vocab_score" style="flex:1;">
+            <span id="scale_vocab_value">6</span>/10
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+            <input type="checkbox" id="scale_grammar">
+            <label for="scale_grammar" style="width:100px;">문법</label>
+            <input type="range" min="1" max="10" value="5" id="scale_grammar_score" style="flex:1;">
+            <span id="scale_grammar_value">5</span>/10
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+            <input type="checkbox" id="scale_writing">
+            <label for="scale_writing" style="width:100px;">작문</label>
+            <input type="range" min="1" max="10" value="5" id="scale_writing_score" style="flex:1;">
+            <span id="scale_writing_value">5</span>/10
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+            <input type="checkbox" id="scale_participation" checked>
+            <label for="scale_participation" style="width:100px;">수업 참여</label>
+            <input type="range" min="1" max="10" value="8" id="scale_participation_score" style="flex:1;">
+            <span id="scale_participation_value">8</span>/10
+          </div>
+        </div>
+      </div>
+      <div class="tool-input-area">
+        <label>추가 훈련 필요 부분 (선택)</label>
+        <textarea id="reportExtraTrain" placeholder="예: 장문 독해 속도 향상, 복문 구조 이해"></textarea>
+      </div>
+      <button class="btn-generate" onclick="generateReport()">
+        <span class="btn-text">리포트 생성</span>
+        <span class="loading" style="display:none;"></span>
+      </button>
+      <div class="tool-result" id="reportResult" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script src="/assets/js/auth.js"></script>
+  <script>
+    // 인증 확인
+    checkAuth(['academy_admin', 'teacher']);
+
+    // 크레딧 로드
+    async function loadCredits() {
+      try {
+        const r = await fetchWithAuth('/api/academy/credits');
+        if (r.ok) {
+          document.getElementById('creditBalance').textContent = r.balance || 0;
+        }
+      } catch (e) {
+        console.error('Failed to load credits:', e);
+      }
+    }
+    loadCredits();
+
+    // 모달 열기
+    function openTool(tool) {
+      const modalMap = {
+        'variants': 'variantsModal',
+        'grammar': 'grammarModal',
+        'sentence-analyzer': 'sentenceAnalyzerModal',
+        'monthly-report': 'monthlyReportModal'
+      };
+      const modalId = modalMap[tool];
+      if (modalId) {
+        document.getElementById(modalId).classList.add('active');
+      }
+    }
+
+    // 모달 닫기
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    // 변형문제 생성
+    async function generateVariants() {
+      const text = document.getElementById('variantsText').value.trim();
+      const type = document.getElementById('variantsType').value;
+      if (!text) return alert('지문을 입력해주세요.');
+
+      const btn = document.querySelector('#variantsModal .btn-generate');
+      btn.disabled = true;
+      btn.querySelector('.btn-text').style.display = 'none';
+      btn.querySelector('.loading').style.display = 'inline-block';
+
+      try {
+        const r = await fetchWithAuth('/api/tools/variants', {
+          method: 'POST',
+          body: JSON.stringify({ text, type })
+        });
+
+        const resultDiv = document.getElementById('variantsResult');
+        resultDiv.style.display = 'block';
+
+        if (r.items && r.items.length > 0) {
+          const item = r.items[0];
+          resultDiv.innerHTML = `
+            <h4>생성된 문제</h4>
+            <div class="tool-result-item">
+              <p><strong>지문:</strong><br>${item.passage || text}</p>
+              <p><strong>문제:</strong> ${item.q}</p>
+              <p>1) ${item.o1}<br>2) ${item.o2}<br>3) ${item.o3}<br>4) ${item.o4}<br>5) ${item.o5}</p>
+              <p><strong>정답:</strong> ${item.answer}</p>
+              <p><strong>해설:</strong> ${item.comment}</p>
+            </div>
+          `;
+          loadCredits();
+        } else {
+          resultDiv.innerHTML = '<p>문제 생성에 실패했습니다.</p>';
+        }
+      } catch (e) {
+        alert('오류: ' + (e.message || e));
+      } finally {
+        btn.disabled = false;
+        btn.querySelector('.btn-text').style.display = 'inline';
+        btn.querySelector('.loading').style.display = 'none';
+      }
+    }
+
+    // 문법 첨삭
+    async function generateGrammar() {
+      const essay = document.getElementById('grammarEssay').value.trim();
+      if (!essay) return alert('에세이를 입력해주세요.');
+
+      const btn = document.querySelector('#grammarModal .btn-generate');
+      btn.disabled = true;
+      btn.querySelector('.btn-text').style.display = 'none';
+      btn.querySelector('.loading').style.display = 'inline-block';
+
+      try {
+        const r = await fetchWithAuth('/api/tools/grammar', {
+          method: 'POST',
+          body: JSON.stringify({ essay })
+        });
+
+        const resultDiv = document.getElementById('grammarResult');
+        resultDiv.style.display = 'block';
+
+        if (r.corrected) {
+          resultDiv.innerHTML = `
+            <h4>첨삭 결과</h4>
+            <div class="tool-result-item">
+              <p><strong>교정된 글:</strong></p>
+              <p>${r.corrected}</p>
+            </div>
+            <h4>교정 내용</h4>
+            ${(r.errors || []).map(e => `<div class="tool-result-item">${e}</div>`).join('')}
+          `;
+          loadCredits();
+        } else {
+          resultDiv.innerHTML = '<p>첨삭에 실패했습니다.</p>';
+        }
+      } catch (e) {
+        alert('오류: ' + (e.message || e));
+      } finally {
+        btn.disabled = false;
+        btn.querySelector('.btn-text').style.display = 'inline';
+        btn.querySelector('.loading').style.display = 'none';
+      }
+    }
+
+    // 문장 분석
+    async function generateAnalysis() {
+      const paragraph = document.getElementById('analyzerParagraph').value.trim();
+      if (!paragraph) return alert('문단을 입력해주세요.');
+
+      const btn = document.querySelector('#sentenceAnalyzerModal .btn-generate');
+      btn.disabled = true;
+      btn.querySelector('.btn-text').style.display = 'none';
+      btn.querySelector('.loading').style.display = 'inline-block';
+
+      try {
+        const r = await fetchWithAuth('/api/tools/sentence-analyzer', {
+          method: 'POST',
+          body: JSON.stringify({ paragraph })
+        });
+
+        const resultDiv = document.getElementById('analyzerResult');
+        resultDiv.style.display = 'block';
+
+        let html = '<h4>문장 분석</h4>';
+        if (r.sentences && r.sentences.length > 0) {
+          r.sentences.forEach((s, i) => {
+            html += `
+              <div class="tool-result-item">
+                <p><strong>${i + 1}. 원문:</strong> ${s.original}</p>
+                <p><strong>청크:</strong> ${(s.chunks || []).join(' / ')}</p>
+                <p><strong>해석:</strong> ${s.translation}</p>
+                <p><strong>분석:</strong> ${s.analysis}</p>
+              </div>
+            `;
+          });
+        }
+
+        if (r.vocab && r.vocab.length > 0) {
+          html += '<h4>핵심 어휘</h4>';
+          r.vocab.forEach(v => {
+            html += `<div class="tool-result-item"><strong>${v.word}</strong> (${v.pos}) - ${v.meaning} ${v.note ? `<em>${v.note}</em>` : ''}</div>`;
+          });
+        }
+
+        resultDiv.innerHTML = html;
+        loadCredits();
+      } catch (e) {
+        alert('오류: ' + (e.message || e));
+      } finally {
+        btn.disabled = false;
+        btn.querySelector('.btn-text').style.display = 'inline';
+        btn.querySelector('.loading').style.display = 'none';
+      }
+    }
+
+    // 월간 리포트 - 슬라이더 값 표시
+    document.querySelectorAll('input[type="range"]').forEach(slider => {
+      const valueSpan = document.getElementById(slider.id.replace('_score', '_value'));
+      slider.addEventListener('input', () => {
+        if (valueSpan) valueSpan.textContent = slider.value;
+      });
+    });
+
+    // 월간 리포트 생성
+    async function generateReport() {
+      const student = document.getElementById('reportStudent').value.trim();
+      const month = document.getElementById('reportMonth').value;
+      const extraTrain = document.getElementById('reportExtraTrain').value.trim();
+
+      if (!student) return alert('학생 이름을 입력해주세요.');
+
+      // 척도 수집
+      const scales = {};
+      const scaleKeys = ['reading', 'vocab', 'grammar', 'writing', 'participation'];
+      const scaleLabels = { reading: '독해력', vocab: '어휘력', grammar: '문법', writing: '작문', participation: '수업 참여' };
+
+      scaleKeys.forEach(key => {
+        const checkbox = document.getElementById('scale_' + key);
+        const slider = document.getElementById('scale_' + key + '_score');
+        if (checkbox && checkbox.checked) {
+          scales[key] = {
+            include: true,
+            label: scaleLabels[key],
+            score: parseInt(slider.value)
+          };
+        }
+      });
+
+      const btn = document.querySelector('#monthlyReportModal .btn-generate');
+      btn.disabled = true;
+      btn.querySelector('.btn-text').style.display = 'none';
+      btn.querySelector('.loading').style.display = 'inline-block';
+
+      try {
+        const r = await fetchWithAuth('/api/tools/monthly-report', {
+          method: 'POST',
+          body: JSON.stringify({ student, month, scales, extraTrain })
+        });
+
+        const resultDiv = document.getElementById('reportResult');
+        resultDiv.style.display = 'block';
+
+        if (r.report) {
+          resultDiv.innerHTML = `
+            <h4>${student} 학생 월간 리포트</h4>
+            <div class="tool-result-item" style="white-space:pre-wrap;">${r.report}</div>
+            <button onclick="copyReport()" style="margin-top:12px;padding:8px 16px;background:#4F46E5;color:white;border:none;border-radius:6px;cursor:pointer;">복사하기</button>
+          `;
+          loadCredits();
+        } else {
+          resultDiv.innerHTML = '<p>리포트 생성에 실패했습니다.</p>';
+        }
+      } catch (e) {
+        alert('오류: ' + (e.message || e));
+      } finally {
+        btn.disabled = false;
+        btn.querySelector('.btn-text').style.display = 'inline';
+        btn.querySelector('.loading').style.display = 'none';
+      }
+    }
+
+    function copyReport() {
+      const reportText = document.querySelector('#reportResult .tool-result-item').textContent;
+      navigator.clipboard.writeText(reportText).then(() => {
+        alert('리포트가 클립보드에 복사되었습니다.');
+      });
+    }
+
+    // 모달 외부 클릭시 닫기
+    document.querySelectorAll('.tool-modal').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

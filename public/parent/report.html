@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#667eea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-152x152.png">
+  <title>학습 리포트 - Flow Mate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/mobile.css">
+  <style>
+    body {
+      background: var(--gray-50);
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .student-selector {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .student-tab {
+      padding: 10px 20px;
+      background: rgba(255,255,255,0.15);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .student-tab.active {
+      background: white;
+      color: var(--primary);
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .period-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .period-btn {
+      flex: 1;
+      padding: 12px;
+      background: white;
+      border: 2px solid var(--gray-200);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--gray-600);
+    }
+    .period-btn.active {
+      border-color: var(--primary);
+      background: rgba(102, 126, 234, 0.1);
+      color: var(--primary);
+    }
+    .report-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .report-card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .report-card-title {
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .report-card-body {
+      padding: 20px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .summary-item {
+      background: var(--gray-50);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .summary-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .summary-value.primary { color: var(--primary); }
+    .summary-value.success { color: #10b981; }
+    .summary-value.warning { color: #f59e0b; }
+    .summary-value.danger { color: #ef4444; }
+    .summary-label {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+    .progress-bar {
+      height: 12px;
+      background: var(--gray-100);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 6px;
+      transition: width 0.5s ease;
+    }
+    .progress-fill.success { background: #10b981; }
+    .progress-fill.warning { background: #f59e0b; }
+    .homework-list {
+      margin-top: 16px;
+    }
+    .homework-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .homework-item:last-child { border-bottom: none; }
+    .homework-status {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .homework-status.graded { background: #d1fae5; color: #065f46; }
+    .homework-status.submitted { background: #dbeafe; color: #1d4ed8; }
+    .homework-status.pending { background: #fef3c7; color: #92400e; }
+    .homework-info { flex: 1; min-width: 0; }
+    .homework-title {
+      font-weight: 600;
+      color: var(--gray-900);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .homework-date {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+    .homework-score {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+    .homework-item {
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .homework-item:hover {
+      background: var(--gray-50);
+    }
+    .score-trend-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--gray-100);
+    }
+    .score-trend-title {
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 12px;
+    }
+    .score-trend-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 100px;
+      padding: 8px 0;
+    }
+    .score-bar-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .score-bar {
+      width: 100%;
+      max-width: 30px;
+      background: linear-gradient(to top, var(--primary), #a855f7);
+      border-radius: 4px 4px 0 0;
+      transition: height 0.3s;
+    }
+    .score-bar-label {
+      font-size: 0.7rem;
+      color: var(--gray-400);
+    }
+    .score-bar-value {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+    /* 모달 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      max-height: 80vh;
+      border-radius: 20px 20px 0 0;
+      overflow: hidden;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .modal-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--gray-400);
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      max-height: calc(80vh - 70px);
+    }
+    .grade-detail-section {
+      background: var(--gray-50);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .grade-detail-label {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-bottom: 4px;
+    }
+    .grade-detail-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .grade-detail-value.success { color: #10b981; }
+    .grade-detail-value.warning { color: #f59e0b; }
+    .feedback-section {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .feedback-label {
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+    .feedback-content {
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+    .attachment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .attachment-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--gray-50);
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--gray-700);
+    }
+    .attendance-list {
+      margin-top: 16px;
+    }
+    .attendance-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-50);
+    }
+    .attendance-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    .attendance-badge.present { background: #d1fae5; color: #065f46; }
+    .attendance-badge.late { background: #fef3c7; color: #92400e; }
+    .attendance-badge.absent { background: #fee2e2; color: #991b1b; }
+    .loading-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray-400);
+    }
+    /* Side Menu */
+    .menu-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      color: white;
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100%;
+      background: white;
+      z-index: 300;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.active {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sidebar-avatar {
+      width: 50px;
+      height: 50px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .sidebar-user-info {
+      flex: 1;
+    }
+
+    .sidebar-user-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .sidebar-user-type {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 0;
+      overflow-y: auto;
+    }
+
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      color: var(--gray-700);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .sidebar-nav-item:hover {
+      background: var(--gray-50);
+    }
+
+    .sidebar-nav-item.active {
+      color: var(--primary);
+      background: rgba(102, 126, 234, 0.08);
+      border-right: 3px solid var(--primary);
+    }
+
+    .sidebar-nav-item svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .sidebar-footer-text {
+      font-size: 0.8rem;
+      color: var(--gray-400);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-page" id="loadingPage">
+    <div class="spinner"></div>
+  </div>
+
+  <header class="header">
+    <div class="header-top">
+      <button class="menu-btn" onclick="openSidebar()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <div class="header-title">학습 리포트</div>
+      <div style="width: 40px;"></div>
+    </div>
+    <div class="student-selector" id="studentSelector"></div>
+  </header>
+
+  <!-- 사이드 메뉴 -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar" id="sidebarAvatar">-</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sidebarName">로딩 중...</div>
+        <div class="sidebar-user-type">학부모</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <a href="/parent/" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>홈</span>
+      </a>
+      <a href="/parent/attendance.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 11 12 14 22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>출결 확인</span>
+      </a>
+      <a href="/parent/payments.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+        <span>결제 내역</span>
+      </a>
+      <a href="/parent/notices.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <span>공지사항</span>
+      </a>
+      <a href="/parent/settings.html" class="sidebar-nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>설정</span>
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-text">Flow Mate v1.0.0</div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="period-selector">
+      <button class="period-btn" data-period="1" onclick="changePeriod(1)">1개월</button>
+      <button class="period-btn active" data-period="3" onclick="changePeriod(3)">3개월</button>
+      <button class="period-btn" data-period="6" onclick="changePeriod(6)">6개월</button>
+    </div>
+
+    <div id="reportContent">
+      <div class="loading-state">로딩 중...</div>
+    </div>
+  </div>
+
+  <!-- 숙제 상세 모달 -->
+  <div class="modal-overlay" id="homeworkModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle">숙제 상세</span>
+        <button class="modal-close" onclick="closeHomeworkModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- 동적 콘텐츠 -->
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="/assets/js/firebase-init.js"></script>
+  <script src="/assets/js/api.js"></script>
+
+  <script>
+    let students = [];
+    let currentStudent = null;
+    let currentPeriod = 3;
+
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('active');
+      document.getElementById('sidebarOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    async function init() {
+      await FlowMate.auth.waitForAuth();
+      const user = FlowMate.auth.getCurrentUser();
+      if (!user) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      const savedUser = JSON.parse(localStorage.getItem('flowmate_user') || '{}');
+      if (savedUser.type !== 'parent') {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // 사이드바 사용자 정보 설정
+      if (savedUser.name) {
+        document.getElementById('sidebarName').textContent = savedUser.name;
+        document.getElementById('sidebarAvatar').textContent = savedUser.name.charAt(0);
+      }
+
+      document.getElementById('loadingPage').style.display = 'none';
+      await loadStudents();
+    }
+
+    async function loadStudents() {
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch('/api/parent/students', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok && data.students && data.students.length > 0) {
+          students = data.students;
+          renderStudentSelector();
+          selectStudent(students[0]);
+        } else {
+          document.getElementById('reportContent').innerHTML = `
+            <div class="loading-state">등록된 자녀가 없습니다</div>
+          `;
+        }
+      } catch (error) {
+        console.error('Load students error:', error);
+      }
+    }
+
+    function renderStudentSelector() {
+      const container = document.getElementById('studentSelector');
+      container.innerHTML = students.map((s, i) => `
+        <button class="student-tab ${i === 0 ? 'active' : ''}" onclick="selectStudentByIndex(${i})">
+          ${s.studentName || s.name}
+        </button>
+      `).join('');
+    }
+
+    function selectStudentByIndex(index) {
+      document.querySelectorAll('.student-tab').forEach((tab, i) => {
+        tab.classList.toggle('active', i === index);
+      });
+      selectStudent(students[index]);
+    }
+
+    async function selectStudent(student) {
+      currentStudent = student;
+      await loadReport();
+    }
+
+    function changePeriod(months) {
+      currentPeriod = months;
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.period) === months);
+      });
+      loadReport();
+    }
+
+    async function loadReport() {
+      if (!currentStudent) return;
+
+      const content = document.getElementById('reportContent');
+      content.innerHTML = '<div class="loading-state">리포트를 불러오는 중...</div>';
+
+      try {
+        const token = await FlowMate.auth.getIdToken();
+        const res = await fetch(`/api/academy/reports?academyId=${currentStudent.academyId}&studentId=${currentStudent.id}&period=${currentPeriod}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          renderReport(data.report);
+        } else {
+          content.innerHTML = `<div class="loading-state">${data.error || '리포트를 불러올 수 없습니다'}</div>`;
+        }
+      } catch (error) {
+        console.error('Load report error:', error);
+        content.innerHTML = '<div class="loading-state">오류가 발생했습니다</div>';
+      }
+    }
+
+    let currentHomeworkList = [];
+
+    function renderReport(report) {
+      const content = document.getElementById('reportContent');
+      const { attendance, homework } = report;
+
+      // 숙제 목록 저장 (모달에서 사용)
+      currentHomeworkList = homework.recent || [];
+
+      const attendanceRateClass =
+        attendance.summary.rate >= 90 ? 'success' :
+        attendance.summary.rate >= 80 ? 'warning' : 'danger';
+
+      const homeworkRateClass =
+        homework.summary.submissionRate >= 80 ? 'success' :
+        homework.summary.submissionRate >= 60 ? 'warning' : 'danger';
+
+      // 채점된 숙제 점수 추이
+      const gradedHomework = homework.recent
+        .filter(hw => hw.submission?.status === 'graded' && hw.submission?.score !== null)
+        .slice(0, 6)
+        .reverse();
+
+      const scoreTrendHtml = gradedHomework.length > 0 ? `
+        <div class="score-trend-section">
+          <div class="score-trend-title">점수 추이</div>
+          <div class="score-trend-chart">
+            ${gradedHomework.map(hw => {
+              const score = hw.submission.score;
+              const height = Math.max(10, score);
+              return `
+                <div class="score-bar-wrapper">
+                  <div class="score-bar-value">${score}</div>
+                  <div class="score-bar" style="height: ${height}px;"></div>
+                  <div class="score-bar-label">${hw.dueDate ? new Date(hw.dueDate).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' }) : '-'}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      content.innerHTML = `
+        <!-- 종합 학습 평가 -->
+        <div class="report-card">
+          <div class="report-card-header">
+            <span style="font-size: 1.2rem;">🎯</span>
+            <span class="report-card-title">종합 학습 평가</span>
+          </div>
+          <div class="report-card-body">
+            <div style="display: flex; gap: 20px; align-items: center; justify-content: center; padding: 16px 0;">
+              <div style="text-align: center;">
+                <div style="font-size: 2.5rem; font-weight: 700; color: var(--primary);">
+                  ${getOverallGrade(attendance.summary.rate, homework.summary.submissionRate, homework.summary.averageScore)}
+                </div>
+                <div style="font-size: 0.85rem; color: var(--gray-500);">종합 등급</div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="width: 60px; font-size: 0.85rem; color: var(--gray-500);">출석률</span>
+                  <div style="flex: 1; height: 6px; background: var(--gray-100); border-radius: 3px; width: 100px;">
+                    <div style="height: 100%; width: ${attendance.summary.rate}%; background: var(--success); border-radius: 3px;"></div>
+                  </div>
+                  <span style="font-weight: 600; color: var(--gray-700); font-size: 0.85rem;">${attendance.summary.rate}%</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="width: 60px; font-size: 0.85rem; color: var(--gray-500);">제출률</span>
+                  <div style="flex: 1; height: 6px; background: var(--gray-100); border-radius: 3px; width: 100px;">
+                    <div style="height: 100%; width: ${homework.summary.submissionRate}%; background: var(--primary); border-radius: 3px;"></div>
+                  </div>
+                  <span style="font-weight: 600; color: var(--gray-700); font-size: 0.85rem;">${homework.summary.submissionRate}%</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="width: 60px; font-size: 0.85rem; color: var(--gray-500);">평균점수</span>
+                  <div style="flex: 1; height: 6px; background: var(--gray-100); border-radius: 3px; width: 100px;">
+                    <div style="height: 100%; width: ${homework.summary.averageScore || 0}%; background: #f59e0b; border-radius: 3px;"></div>
+                  </div>
+                  <span style="font-weight: 600; color: var(--gray-700); font-size: 0.85rem;">${homework.summary.averageScore ?? '-'}점</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 출결 현황 -->
+        <div class="report-card">
+          <div class="report-card-header">
+            <span style="font-size: 1.2rem;">📊</span>
+            <span class="report-card-title">출결 현황</span>
+          </div>
+          <div class="report-card-body">
+            <div class="summary-grid">
+              <div class="summary-item">
+                <div class="summary-value ${attendanceRateClass}">${attendance.summary.rate}%</div>
+                <div class="summary-label">출석률</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-value">${attendance.summary.total}회</div>
+                <div class="summary-label">전체 수업</div>
+              </div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill ${attendanceRateClass}" style="width: ${attendance.summary.rate}%"></div>
+            </div>
+            <div class="summary-grid" style="margin-top: 16px;">
+              <div class="summary-item" style="background: #d1fae5;">
+                <div class="summary-value success">${attendance.summary.present}</div>
+                <div class="summary-label">출석</div>
+              </div>
+              <div class="summary-item" style="background: #fef3c7;">
+                <div class="summary-value warning">${attendance.summary.late}</div>
+                <div class="summary-label">지각</div>
+              </div>
+            </div>
+            ${attendance.summary.absent > 0 ? `
+              <div style="margin-top: 12px; padding: 12px; background: #fee2e2; border-radius: 10px; text-align: center;">
+                <span style="color: #991b1b; font-weight: 600;">결석 ${attendance.summary.absent}회</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- 숙제 현황 -->
+        <div class="report-card">
+          <div class="report-card-header">
+            <span style="font-size: 1.2rem;">📝</span>
+            <span class="report-card-title">숙제 및 성적</span>
+          </div>
+          <div class="report-card-body">
+            <div class="summary-grid">
+              <div class="summary-item">
+                <div class="summary-value ${homeworkRateClass}">${homework.summary.submissionRate}%</div>
+                <div class="summary-label">제출률</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-value primary">${homework.summary.averageScore ?? '-'}점</div>
+                <div class="summary-label">평균 점수</div>
+              </div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill ${homeworkRateClass}" style="width: ${homework.summary.submissionRate}%"></div>
+            </div>
+            <div style="margin-top: 16px; text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+              ${homework.summary.submitted}/${homework.summary.total}개 제출
+            </div>
+
+            ${scoreTrendHtml}
+
+            ${homework.recent.length > 0 ? `
+              <div class="homework-list">
+                <div style="font-weight: 600; color: var(--gray-700); margin-bottom: 8px; margin-top: 16px;">최근 숙제 (터치하여 상세 보기)</div>
+                ${homework.recent.slice(0, 5).map((hw, i) => `
+                  <div class="homework-item" onclick="showHomeworkDetail(${i})">
+                    <span class="homework-status ${hw.submission?.status || 'pending'}">
+                      ${hw.submission?.status === 'graded' ? '채점' :
+                        hw.submission?.status === 'submitted' ? '제출' : '미제출'}
+                    </span>
+                    <div class="homework-info">
+                      <div class="homework-title">${hw.title}</div>
+                      <div class="homework-date">마감: ${hw.dueDate || '-'}</div>
+                    </div>
+                    ${hw.submission?.score !== null && hw.submission?.score !== undefined ?
+                      `<div class="homework-score">${hw.submission.score}점</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- 최근 출결 기록 -->
+        ${attendance.recent.length > 0 ? `
+          <div class="report-card">
+            <div class="report-card-header">
+              <span style="font-size: 1.2rem;">📅</span>
+              <span class="report-card-title">최근 출결 기록</span>
+            </div>
+            <div class="report-card-body">
+              <div class="attendance-list">
+                ${attendance.recent.slice(0, 10).map(record => `
+                  <div class="attendance-item">
+                    <div class="attendance-badge ${record.status}">
+                      ${record.status === 'present' ? '출' :
+                        record.status === 'late' ? '지' : '결'}
+                    </div>
+                    <div style="flex: 1;">
+                      <div style="font-weight: 500;">${record.date}</div>
+                      <div style="font-size: 0.8rem; color: var(--gray-500);">${record.className || ''}</div>
+                    </div>
+                    ${record.time ? `<div style="color: var(--gray-400); font-size: 0.85rem;">${record.time}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- 기간 정보 -->
+        <div style="text-align: center; color: var(--gray-400); font-size: 0.85rem; margin-top: 20px;">
+          조회 기간: ${report.period.startDate} ~ ${report.period.endDate}
+        </div>
+      `;
+    }
+
+    function getOverallGrade(attendanceRate, submissionRate, avgScore) {
+      const score = avgScore || 0;
+      const weighted = (attendanceRate * 0.3) + (submissionRate * 0.3) + (score * 0.4);
+
+      if (weighted >= 90) return 'A+';
+      if (weighted >= 85) return 'A';
+      if (weighted >= 80) return 'B+';
+      if (weighted >= 75) return 'B';
+      if (weighted >= 70) return 'C+';
+      if (weighted >= 65) return 'C';
+      if (weighted >= 60) return 'D';
+      return 'F';
+    }
+
+    function showHomeworkDetail(index) {
+      const hw = currentHomeworkList[index];
+      if (!hw) return;
+
+      document.getElementById('modalTitle').textContent = hw.title;
+
+      const scoreClass = hw.submission?.score >= 80 ? 'success' : hw.submission?.score >= 60 ? 'warning' : '';
+
+      let bodyHtml = `
+        <div class="grade-detail-section">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div class="grade-detail-label">마감일</div>
+              <div style="font-weight: 600; color: var(--gray-800);">${hw.dueDate || '미지정'}</div>
+            </div>
+            <div style="text-align: right;">
+              <div class="grade-detail-label">상태</div>
+              <span class="homework-status ${hw.submission?.status || 'pending'}" style="display: inline-block;">
+                ${hw.submission?.status === 'graded' ? '채점 완료' :
+                  hw.submission?.status === 'submitted' ? '제출 완료' : '미제출'}
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (hw.submission?.status === 'graded') {
+        bodyHtml += `
+          <div class="grade-detail-section" style="text-align: center; background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);">
+            <div class="grade-detail-label">점수</div>
+            <div class="grade-detail-value ${scoreClass}">${hw.submission.score}점</div>
+            <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: center;">
+              ${getScoreStars(hw.submission.score)}
+            </div>
+          </div>
+        `;
+
+        if (hw.submission.feedback) {
+          bodyHtml += `
+            <div class="feedback-section">
+              <div class="feedback-label">선생님 피드백</div>
+              <div class="feedback-content">${hw.submission.feedback}</div>
+            </div>
+          `;
+        } else {
+          bodyHtml += `
+            <div style="padding: 16px; background: var(--gray-50); border-radius: 12px; text-align: center; color: var(--gray-400);">
+              피드백이 없습니다
+            </div>
+          `;
+        }
+      } else if (hw.submission?.status === 'submitted') {
+        bodyHtml += `
+          <div style="padding: 20px; background: #dbeafe; border-radius: 12px; text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 8px;">✓</div>
+            <div style="color: #1d4ed8; font-weight: 600;">제출 완료</div>
+            <div style="font-size: 0.85rem; color: #3b82f6; margin-top: 4px;">
+              채점 대기 중입니다
+            </div>
+          </div>
+        `;
+      } else {
+        bodyHtml += `
+          <div style="padding: 20px; background: #fef3c7; border-radius: 12px; text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 8px;">⚠</div>
+            <div style="color: #92400e; font-weight: 600;">미제출</div>
+            <div style="font-size: 0.85rem; color: #b45309; margin-top: 4px;">
+              아직 숙제를 제출하지 않았습니다
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('homeworkModal').classList.add('active');
+    }
+
+    function getScoreStars(score) {
+      const starCount = Math.round(score / 20);
+      let stars = '';
+      for (let i = 0; i < 5; i++) {
+        if (i < starCount) {
+          stars += '<span style="font-size: 1.5rem;">⭐</span>';
+        } else {
+          stars += '<span style="font-size: 1.5rem; opacity: 0.3;">☆</span>';
+        }
+      }
+      return stars;
+    }
+
+    function closeHomeworkModal() {
+      document.getElementById('homeworkModal').classList.remove('active');
+    }
+
+    // 모달 배경 클릭시 닫기
+    document.getElementById('homeworkModal').addEventListener('click', (e) => {
+      if (e.target.id === 'homeworkModal') {
+        closeHomeworkModal();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
