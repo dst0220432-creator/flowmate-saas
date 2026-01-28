@@ -199,6 +199,65 @@ export default async function handler(req, res) {
 
       const docRef = await collections.homework(academyId).add(homeworkData);
 
+      // === 알림 발송: 대상 학생/학부모에게 알림 생성 ===
+      let notificationCount = 0;
+      try {
+        // 대상 반의 학생 조회
+        const enrollmentsSnap = await collections.enrollments(academyId)
+          .where('status', '==', 'active')
+          .get();
+
+        const targetStudents = enrollmentsSnap.docs.filter(doc => {
+          const studentClassIds = doc.data().classIds || [];
+          return studentClassIds.some(cid => validClassIds.includes(cid));
+        });
+
+        if (targetStudents.length > 0) {
+          const notificationsRef = db.collection('academies').doc(academyId).collection('notifications');
+          const batch = db.batch();
+
+          for (const studentDoc of targetStudents) {
+            const student = studentDoc.data();
+
+            // 학생 알림
+            const studentNotifRef = notificationsRef.doc();
+            batch.set(studentNotifRef, {
+              type: 'homework',
+              targetType: 'student',
+              targetId: studentDoc.id,
+              title: '새 숙제가 등록되었습니다',
+              content: trimmedTitle,
+              homeworkId: docRef.id,
+              isRead: false,
+              createdAt: FieldValue.serverTimestamp(),
+            });
+            notificationCount++;
+
+            // 학부모 알림
+            if (student.parentPhone) {
+              const parentNotifRef = notificationsRef.doc();
+              batch.set(parentNotifRef, {
+                type: 'homework',
+                targetType: 'parent',
+                targetId: student.parentPhone,
+                studentId: studentDoc.id,
+                studentName: student.studentName,
+                title: '새 숙제가 등록되었습니다',
+                content: trimmedTitle,
+                homeworkId: docRef.id,
+                isRead: false,
+                createdAt: FieldValue.serverTimestamp(),
+              });
+              notificationCount++;
+            }
+          }
+
+          await batch.commit();
+        }
+      } catch (notifError) {
+        logError('Failed to send homework notifications', notifError, { academyId, homeworkId: docRef.id });
+      }
+
       // 감사 로그
       await logAudit('homework_create', {
         userId: user.id,
@@ -212,7 +271,8 @@ export default async function handler(req, res) {
       return res.status(201).json({
         ok: true,
         homeworkId: docRef.id,
-        message: '숙제가 등록되었습니다',
+        notificationCount,
+        message: `숙제가 등록되었습니다. ${notificationCount}명에게 알림이 발송됩니다.`,
       });
     }
 

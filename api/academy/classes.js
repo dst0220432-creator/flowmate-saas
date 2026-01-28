@@ -11,6 +11,38 @@ import { isValidDocumentId, isValidTime, isValidAmount } from '../_core/validati
 import { logAudit, logError } from '../_core/logger.js';
 import { CLASS, TIME } from '../_core/constants.js';
 
+/**
+ * 강사의 classIds 배열 업데이트
+ * @param {string} academyId - 학원 ID
+ * @param {string} teacherId - 강사 ID
+ * @param {string} classId - 반 ID
+ * @param {string} action - 'add' 또는 'remove'
+ */
+async function updateTeacherClassIds(academyId, teacherId, classId, action) {
+  if (!teacherId || !classId) return;
+
+  try {
+    const teacherRef = collections.staff(academyId).doc(teacherId);
+    const teacherDoc = await teacherRef.get();
+
+    if (!teacherDoc.exists) return;
+
+    if (action === 'add') {
+      await teacherRef.update({
+        classIds: FieldValue.arrayUnion(classId),
+        updatedAt: FieldValue.serverTimestamp()
+      });
+    } else if (action === 'remove') {
+      await teacherRef.update({
+        classIds: FieldValue.arrayRemove(classId),
+        updatedAt: FieldValue.serverTimestamp()
+      });
+    }
+  } catch (error) {
+    logError('Failed to update teacher classIds', error, { academyId, teacherId, classId, action });
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
@@ -138,6 +170,11 @@ export default async function handler(req, res) {
         updatedAt: FieldValue.serverTimestamp()
       });
 
+      // 강사에게 담당 반 추가
+      if (validTeacherId) {
+        await updateTeacherClassIds(academyId, validTeacherId, classRef.id, 'add');
+      }
+
       // 감사 로그
       await logAudit('class_create', {
         userId: user.id,
@@ -247,6 +284,22 @@ export default async function handler(req, res) {
         return res.status(400).json({ ok: false, error: 'NO_CHANGES', message: '수정할 내용이 없습니다' });
       }
 
+      // 강사 변경 시 classIds 동기화
+      const existingData = classDoc.data();
+      if (changedFields.includes('teacherId')) {
+        const oldTeacherId = existingData.teacherId;
+        const newTeacherId = updateData.teacherId;
+
+        // 이전 강사에서 반 제거
+        if (oldTeacherId && oldTeacherId !== newTeacherId) {
+          await updateTeacherClassIds(academyId, oldTeacherId, id, 'remove');
+        }
+        // 새 강사에게 반 추가
+        if (newTeacherId && newTeacherId !== oldTeacherId) {
+          await updateTeacherClassIds(academyId, newTeacherId, id, 'add');
+        }
+      }
+
       await classRef.update(updateData);
 
       // 감사 로그
@@ -300,6 +353,32 @@ export default async function handler(req, res) {
         deletedBy: user.id,
         updatedAt: FieldValue.serverTimestamp()
       });
+
+      // === 동기화: 강사 classIds에서 제거 ===
+      if (classData.teacherId) {
+        await updateTeacherClassIds(academyId, classData.teacherId, id, 'remove');
+      }
+
+      // === 동기화: 학생들 classIds에서 제거 ===
+      try {
+        const enrollmentsSnap = await collections.enrollments(academyId)
+          .where('classIds', 'array-contains', id)
+          .get();
+
+        const batch = db.batch();
+        enrollmentsSnap.docs.forEach(doc => {
+          batch.update(doc.ref, {
+            classIds: FieldValue.arrayRemove(id),
+            updatedAt: FieldValue.serverTimestamp()
+          });
+        });
+
+        if (!enrollmentsSnap.empty) {
+          await batch.commit();
+        }
+      } catch (syncError) {
+        logError('Failed to sync student classIds on class delete', syncError, { academyId, classId: id });
+      }
 
       // 감사 로그
       await logAudit('class_delete', {

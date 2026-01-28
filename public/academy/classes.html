@@ -726,7 +726,7 @@
 
       try {
         const token = await FlowMate.auth.getIdToken();
-        const res = await fetch(`/api/academy/classes?academyId=${academyId}&classId=${classId}`, {
+        const res = await fetch(`/api/academy/classes?academyId=${academyId}&id=${classId}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });

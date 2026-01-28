@@ -203,7 +203,14 @@ async function resetTestData() {
 
     batch.update(academyRef, { adminUserId: academyAdminUserRef.id });
 
-    // 강사
+    // 반 (먼저 ref 생성)
+    const classRefs = [];
+    for (const classData of testData.classes) {
+      const classRef = db.collection('academies').doc(academyRef.id).collection('classes').doc();
+      classRefs.push(classRef);
+    }
+
+    // 강사 (classIds 포함)
     const teacherRef = db.collection('academies').doc(academyRef.id).collection('staff').doc();
     batch.set(teacherRef, {
       name: testData.teacher.name,
@@ -211,7 +218,7 @@ async function resetTestData() {
       phone: testData.teacher.phone,
       role: 'teacher',
       status: 'active',
-      classIds: [],
+      classIds: classRefs.map(ref => ref.id),  // 담당 반 ID 배열
       createdAt: FieldValue.serverTimestamp(),
     });
 
@@ -234,13 +241,10 @@ async function resetTestData() {
       createdAt: FieldValue.serverTimestamp(),
     });
 
-    // 반
-    const classRefs = [];
-    for (const classData of testData.classes) {
-      const classRef = db.collection('academies').doc(academyRef.id).collection('classes').doc();
-      classRefs.push(classRef);
-      batch.set(classRef, {
-        ...classData,
+    // 반 데이터 설정
+    for (let i = 0; i < testData.classes.length; i++) {
+      batch.set(classRefs[i], {
+        ...testData.classes[i],
         teacherId: teacherRef.id,
         isActive: true,
         holidays: [],
